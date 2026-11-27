@@ -1,698 +1,339 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrega Estatus Vencimiento | Stack Labs - Nivel 2</title>
-    <meta name="description" content="El sistema operativo para despachos de 10 a 30 clientes. Todo lo de Protocolo Cierre Cero, más el control de todo tu despacho en un solo tablero.">
-    <style>
-        /* ============ APPLE BRANDING SYSTEM ============ */
-        :root {
-            --bg-main: #f5f5f7;
-            --bg-card: #ffffff;
-            --text-primary: #1d1d1f;
-            --text-secondary: #86868b;
-            --accent-blue: #0071e3;
-            --accent-blue-hover: #0077ed;
-            --success-green: #34c759;
-            --warning-orange: #ff9500;
-            --danger-red: #ff3b30;
-            --border-light: rgba(0, 0, 0, 0.05);
-            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
-            --radius-sm: 12px;
-            --radius-md: 18px;
-            --radius-lg: 24px;
-            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            font-family: var(--font-stack);
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-        .hidden { display: none !important; }
-
-        /* ============ NAVIGATION ============ */
-        nav {
-            position: fixed; top: 0; left: 0; right: 0;
-            background: rgba(245, 245, 247, 0.8);
-            backdrop-filter: saturate(180%) blur(20px);
-            -webkit-backdrop-filter: saturate(180%) blur(20px);
-            border-bottom: 1px solid var(--border-light);
-            z-index: 1000; height: 52px;
-            display: flex; align-items: center;
-        }
-        .nav-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        .logo { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); text-decoration: none; letter-spacing: -0.02em; }
-        .logo span { color: var(--text-secondary); font-weight: 400; margin-left: 4px; }
-        
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 8px 16px; border-radius: 980px;
-            font-size: 0.85rem; font-weight: 500; text-decoration: none;
-            transition: all 0.2s ease; border: none; cursor: pointer;
-        }
-        .btn-primary { background: var(--accent-blue); color: white; }
-        .btn-primary:hover { background: var(--accent-blue-hover); }
-        .btn-secondary { background: transparent; color: var(--accent-blue); }
-        .btn-secondary:hover { background: rgba(0, 113, 227, 0.08); }
-        .btn-large { padding: 12px 24px; font-size: 1rem; }
-        .btn-whatsapp { background: #25D366; color: white; }
-        .btn-whatsapp:hover { background: #128C7E; }
-
-        /* ============ LANDING PAGE ============ */
-        .hero { padding: 120px 0 60px; text-align: center; }
-        .hero-badge {
-            display: inline-block; padding: 6px 14px;
-            background: rgba(0, 113, 227, 0.1); color: var(--accent-blue);
-            border-radius: 980px; font-size: 0.85rem; font-weight: 600;
-            margin-bottom: 24px; letter-spacing: 0.02em;
-        }
-        .hero h1 {
-            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700;
-            letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 20px;
-            color: var(--text-primary);
-        }
-        .hero h1 span { color: var(--accent-blue); }
-        .hero p {
-            font-size: 1.25rem; color: var(--text-secondary);
-            max-width: 680px; margin: 0 auto 16px; font-weight: 400;
-        }
-        .hero-sub { font-size: 1rem; color: var(--text-secondary); margin-bottom: 40px; }
-        .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
-
-        /* ============ FEATURES ============ */
-        .features { padding: 60px 0; }
-        .section-title {
-            font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700;
-            text-align: center; letter-spacing: -0.02em; margin-bottom: 16px;
-        }
-        .section-subtitle {
-            text-align: center; color: var(--text-secondary);
-            font-size: 1.1rem; margin-bottom: 48px; max-width: 600px; margin-left: auto; margin-right: auto;
-        }
-        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
-        .feature-card {
-            background: var(--bg-card); border-radius: var(--radius-md);
-            padding: 32px; box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border-light);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
-        .feature-icon { font-size: 2rem; margin-bottom: 16px; }
-        .feature-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
-        .feature-card p { color: var(--text-secondary); font-size: 0.95rem; }
-
-        /* ============ COMPARISON TABLE ============ */
-        .comparison { padding: 60px 0; background: var(--bg-card); }
-        .comparison-table {
-            width: 100%; border-collapse: collapse;
-            background: var(--bg-main); border-radius: var(--radius-md);
-            overflow: hidden; box-shadow: var(--shadow-sm);
-        }
-        .comparison-table th, .comparison-table td {
-            padding: 16px 20px; text-align: left;
-            border-bottom: 1px solid var(--border-light);
-        }
-        .comparison-table th {
-            background: var(--bg-card); font-weight: 600;
-            font-size: 0.95rem; letter-spacing: -0.01em;
-        }
-        .comparison-table td { font-size: 0.95rem; }
-        .comparison-table tr:last-child td { border-bottom: none; }
-        .check-yes { color: var(--success-green); font-weight: 700; font-size: 1.2rem; }
-        .check-no { color: var(--text-secondary); font-size: 1.2rem; }
-        .level-highlight { background: rgba(0, 113, 227, 0.05); font-weight: 600; }
-
-        /* ============ PRICING ============ */
-        .pricing { padding: 60px 0; text-align: center; }
-        .pricing-card {
-            background: var(--bg-card); border-radius: var(--radius-lg);
-            padding: 48px 32px; max-width: 480px; margin: 0 auto;
-            box-shadow: var(--shadow-md); border: 2px solid var(--accent-blue);
-            position: relative;
-        }
-        .pricing-badge {
-            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-            background: var(--accent-blue); color: white;
-            padding: 6px 16px; border-radius: 980px;
-            font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
-        }
-        .pricing-card h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
-        .pricing-amount { margin: 24px 0; }
-        .currency { font-size: 1.5rem; color: var(--text-secondary); vertical-align: top; font-weight: 600; }
-        .amount { font-size: 4rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.03em; }
-        .period { color: var(--text-secondary); font-size: 1rem; margin-left: 4px; }
-        .pricing-note { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px; }
-        .pricing-features { list-style: none; text-align: left; margin-bottom: 32px; }
-        .pricing-features li {
-            padding: 10px 0; border-bottom: 1px solid var(--border-light);
-            font-size: 0.95rem; display: flex; align-items: center; gap: 10px;
-        }
-        .pricing-features li::before { content: '✓'; color: var(--success-green); font-weight: 700; font-size: 1.1rem; }
-        .pricing-features li:last-child { border-bottom: none; }
-        .pricing-cta { display: flex; flex-direction: column; gap: 12px; }
-
-        /* ============ CONTACT ============ */
-        .contact { padding: 60px 0; background: var(--bg-card); }
-        .contact-wrapper { max-width: 600px; margin: 0 auto; text-align: center; }
-        .contact-form { margin-top: 32px; text-align: left; }
-        .form-group { margin-bottom: 16px; }
-        .form-group input, .form-group textarea, .form-group select {
-            width: 100%; padding: 14px 16px;
-            background: var(--bg-main); border: 1px solid var(--border-light);
-            border-radius: var(--radius-sm); color: var(--text-primary);
-            font-family: var(--font-stack); font-size: 1rem;
-            transition: border-color 0.2s;
-        }
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-            outline: none; border-color: var(--accent-blue);
-        }
-        .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-secondary); }
-        .form-group textarea { resize: vertical; min-height: 100px; }
-        .contact-alt { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-light); }
-        .contact-alt p { color: var(--text-secondary); margin-bottom: 12px; font-size: 0.95rem; }
-        .contact-link { display: block; color: var(--accent-blue); text-decoration: none; padding: 6px 0; font-size: 0.95rem; }
-        .contact-link:hover { text-decoration: underline; }
-
-        /* ============ APP DASHBOARD ============ */
-        .app-header { padding: 80px 0 40px; }
-        .app-header h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
-        .app-header p { color: var(--text-secondary); margin-top: 8px; }
-
-        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 40px; }
-        @media (min-width: 768px) { .dashboard-grid { grid-template-columns: 1fr 1fr; } }
-        @media (min-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr 1fr 1fr; } }
-
-        .panel {
-            background: var(--bg-card); border-radius: var(--radius-md);
-            padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
-        }
-        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light); }
-        .panel-title { font-size: 1.1rem; font-weight: 600; }
-        .panel-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 980px; background: var(--bg-main); color: var(--text-secondary); font-weight: 500; }
-
-        .client-list { display: flex; flex-direction: column; gap: 10px; max-height: 480px; overflow-y: auto; }
-        .client-item {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 14px; background: var(--bg-main); border-radius: var(--radius-sm);
-            transition: background 0.2s;
-        }
-        .client-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-        .client-name { font-weight: 500; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .client-rfc { font-size: 0.75rem; color: var(--text-secondary); }
-        
-        .status-badge { font-size: 0.7rem; padding: 4px 8px; border-radius: 980px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; margin-right: 8px; }
-        .status-pending { background: #e8e8ed; color: var(--text-secondary); }
-        .status-received { background: rgba(0, 113, 227, 0.1); color: var(--accent-blue); }
-        .status-approved { background: rgba(52, 199, 89, 0.1); color: var(--success-green); }
-
-        .action-btn { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-size: 0.8rem; font-weight: 500; padding: 4px 8px; border-radius: 6px; transition: background 0.2s; white-space: nowrap; }
-        .action-btn:hover { background: rgba(0, 113, 227, 0.1); }
-
-        .upload-zone {
-            border: 2px dashed #d2d2d7; border-radius: var(--radius-sm);
-            padding: 32px 20px; text-align: center; cursor: pointer;
-            transition: all 0.2s; background: var(--bg-main);
-        }
-        .upload-zone:hover { border-color: var(--accent-blue); background: rgba(0, 113, 227, 0.02); }
-        .upload-zone h4 { font-size: 1.05rem; margin-bottom: 8px; font-weight: 600; }
-        .upload-zone p { font-size: 0.85rem; color: var(--text-secondary); }
-        .progress-container { margin-top: 16px; display: none; }
-        .progress-bar-bg { width: 100%; height: 6px; background: var(--bg-main); border-radius: 3px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; background: var(--accent-blue); width: 0%; transition: width 0.3s ease; }
-        .progress-text { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; text-align: center; }
-
-        .deadline-list { display: flex; flex-direction: column; gap: 12px; }
-        .deadline-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
-        .deadline-item:last-child { border-bottom: none; }
-        .deadline-date { font-weight: 600; font-size: 0.9rem; min-width: 70px; }
-        .deadline-info { flex: 1; }
-        .deadline-title { font-size: 0.9rem; font-weight: 500; }
-        .deadline-desc { font-size: 0.75rem; color: var(--text-secondary); }
-        .deadline-alert { font-size: 0.7rem; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
-        .alert-urgent { background: rgba(255, 59, 48, 0.1); color: var(--danger-red); }
-        .alert-soon { background: rgba(255, 149, 0, 0.1); color: var(--warning-orange); }
-        .alert-ok { background: rgba(52, 199, 89, 0.1); color: var(--success-green); }
-
-        /* Flow Animation */
-        .flow-demo { margin-top: 24px; padding: 20px; background: var(--bg-main); border-radius: var(--radius-sm); }
-        .flow-step { display: flex; align-items: center; gap: 12px; padding: 10px 0; opacity: 0.4; transition: all 0.3s; }
-        .flow-step.active { opacity: 1; }
-        .flow-step.completed { opacity: 1; }
-        .flow-step.completed .flow-icon { background: var(--success-green); color: white; }
-        .flow-icon {
-            width: 28px; height: 28px; border-radius: 50%;
-            background: var(--bg-card); border: 2px solid var(--border-light);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.8rem; font-weight: 600; transition: all 0.3s;
-        }
-        .flow-text { font-size: 0.85rem; color: var(--text-secondary); }
-        .flow-step.active .flow-text { color: var(--text-primary); font-weight: 500; }
-
-        .toast {
-            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-            background: var(--text-primary); color: white; padding: 12px 24px;
-            border-radius: 980px; font-size: 0.9rem; font-weight: 500;
-            box-shadow: var(--shadow-md); opacity: 0; transition: all 0.3s ease; z-index: 2000;
-        }
-        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-        /* Footer */
-        footer { background: var(--bg-card); padding: 32px 0; border-top: 1px solid var(--border-light); text-align: center; }
-        footer p { color: var(--text-secondary); font-size: 0.85rem; margin: 4px 0; }
-
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2.2rem; }
-            .amount { font-size: 3rem; }
-            .comparison-table { font-size: 0.85rem; }
-            .comparison-table th, .comparison-table td { padding: 12px 10px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Despacho | Entrega. Estatus. Vencimiento. — Stack Labs, Nivel 2</title>
+<meta name="description" content="Nexus Despacho de Stack Labs: el sistema operativo para despachos contables de 10 a 30 clientes, con equipo. Entrega, estatus y vencimiento en un solo tablero. $899 MXN/mes, IVA incluido.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--blue-dark:#1e40af;--ink:#0f172a;--muted:#64748b;--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--green:#16a34a;--amber:#d97706;--red:#dc2626}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:20}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;max-width:1080px;margin:0 auto}
+.logo{font-weight:800;font-size:18px}
+.logo span{color:var(--blue)}
+.badge{display:inline-block;background:#dbeafe;color:var(--blue-dark);font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px;letter-spacing:.04em}
+.btn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:12px 22px;border-radius:10px;border:0;cursor:pointer;font-size:16px}
+.btn:hover{background:var(--blue-dark)}
+.btn-green{background:#25d366;color:#fff}
+.btn-green:hover{background:#1eb856}
+.btn-ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.hero{padding:64px 0 40px;text-align:center;background:#fff}
+.hero h1{font-size:52px;line-height:1.05;letter-spacing:-.02em}
+.hero h1 em{color:var(--blue);font-style:normal}
+.hero p{font-size:20px;color:var(--muted);max-width:760px;margin:18px auto}
+.hero .cta{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.note{margin-top:16px;color:var(--muted);font-size:14px}
+section{padding:48px 0}
+h2{font-size:32px;line-height:1.2;margin-bottom:12px;text-align:center}
+.sub{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 28px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+th{background:#0f172a;color:#fff}
+tr:last-child td{border-bottom:0}
+.yes{color:var(--green);font-weight:800}
+.no{color:#94a3b8;font-weight:800}
+.price-box{background:#0f172a;color:#fff;border-radius:18px;padding:36px;text-align:center}
+.price-box .big{font-size:56px;font-weight:800;line-height:1}
+.price-box p{color:#cbd5e1;margin:10px 0}
+.price-box .btn{margin:6px}
+.contact-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;text-align:center}
+.contact-box a.big-link{font-size:22px;font-weight:800;display:block;margin:10px 0}
+.demo{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:20px}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.counter{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--bg)}
+.counter b{font-size:28px;display:block}
+.counter span{color:var(--muted);font-size:13px}
+.client{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.client:last-child{border-bottom:0}
+.client-name{font-weight:700}
+.client-meta{color:var(--muted);font-size:14px}
+.pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.pill-pendiente{background:#fef3c7;color:#92400e}
+.pill-proceso{background:#dbeafe;color:#1e40af}
+.pill-aprobado{background:#dcfce7;color:#166534}
+.mini-btn{background:#eef2ff;color:#1e40af;border:1px solid #c7d2fe;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.mini-btn:hover{background:#e0e7ff}
+.flow{border:2px dashed #bfdbfe;border-radius:14px;padding:18px;margin-top:18px;background:#eff6ff}
+.flow-step{padding:8px 0;color:#334155}
+.flow-step.done{color:#166534;font-weight:700}
+.flow-step.done::before{content:"✓ "}
+.progress{height:10px;background:#dbeafe;border-radius:999px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:var(--blue);width:0%;transition:width .4s}
+.toast{position:fixed;right:20px;bottom:20px;background:#0f172a;color:#fff;padding:14px 18px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:50;max-width:340px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer}
+footer{background:#0f172a;color:#cbd5e1;padding:32px 0;text-align:center;margin-top:20px}
+footer a{color:#fff;font-weight:700}
+@media(max-width:760px){.hero h1{font-size:38px}.grid4,.grid3,.counters{grid-template-columns:1fr}section{padding:32px 0}}
+</style>
 </head>
 <body>
 
-    <!-- NAVIGATION -->
-    <nav>
-        <div class="container nav-content">
-            <a href="#" class="logo" id="nav-logo">Stack Labs <span>| Nivel 2</span></a>
-            <button class="btn btn-primary" id="nav-btn" onclick="toggleView()">Probar Demo</button>
-        </div>
-    </nav>
+<header>
+  <div class="nav">
+    <div class="logo">Stack Labs · <span>Nexus Despacho</span></div>
+    <div><span class="badge">Nivel 2 · Para despachos en crecimiento</span></div>
+  </div>
+</header>
 
-    <!-- LANDING PAGE VIEW -->
-    <div id="landing-view">
-        <section class="hero container">
-            <div class="hero-badge">Nivel 2 · Para despachos en crecimiento</div>
-            <h1>Entrega. Estatus.<br><span>Vencimiento.</span></h1>
-            <p>El sistema operativo para despachos de 10 a 30 clientes, con equipo.</p>
-            <p class="hero-sub">Todo lo de Protocolo Cierre Cero, más el control de todo tu despacho en un solo tablero.</p>
-            <div class="hero-cta">
-                <button class="btn btn-primary btn-large" onclick="toggleView()">Iniciar Demo Interactiva</button>
-                <a href="https://wa.me/524464044521" class="btn btn-whatsapp btn-large" target="_blank">💬 WhatsApp: 446 404 45 21</a>
-            </div>
-        </section>
-
-        <section class="features container">
-            <h2 class="section-title">Qué suma el Nivel 2</h2>
-            <p class="section-subtitle">No es otro producto. Es el siguiente paso lógico para tu despacho.</p>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">📥</div>
-                    <h3>Portal por cliente</h3>
-                    <p>Cada cliente sube facturas y documentos a su propio portal. Se acabó perseguir fotos por WhatsApp.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚙️</div>
-                    <h3>Flujos de trabajo con reglas</h3>
-                    <p>Si el cliente sube a "Gastos", el sistema lo renombra, archiva y avisa al contador. Sin IA, sin caja negra.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">👥</div>
-                    <h3>Asignación a tu equipo</h3>
-                    <p>Hasta 5 usuarios. Cada entrega tiene responsable y estatus. Sabes quién tiene qué, sin preguntar por chat.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📊</div>
-                    <h3>Balanza y Estado de Resultados</h3>
-                    <p>Automáticos para todo el despacho, no cliente por cliente. A partir de los datos ya estructurados del Nivel 1.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="comparison">
-            <div class="container">
-                <h2 class="section-title">Nivel 1 vs Nivel 2</h2>
-                <p class="section-subtitle">El Nivel 2 no quita nada. Solo suma.</p>
-                <table class="comparison-table">
-                    <thead>
-                        <tr>
-                            <th>Funcionalidad</th>
-                            <th>Nivel 1<br><small style="font-weight:400;color:var(--text-secondary)">$299/mes</small></th>
-                            <th class="level-highlight">Nivel 2<br><small style="font-weight:400;color:var(--accent-blue)">$899/mes</small></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>Ingestor de evidencia</td><td class="check-yes">✓</td><td class="check-yes">✓</td></tr>
-                        <tr><td>Generador de pólizas con plantilla maestra</td><td class="check-yes">✓</td><td class="check-yes">✓</td></tr>
-                        <tr><td>Semáforo fiscal con avisos</td><td class="check-yes">✓</td><td class="check-yes">✓</td></tr>
-                        <tr><td>Balanza de comprobación</td><td class="check-yes">✓</td><td class="check-yes">✓</td></tr>
-                        <tr><td>Firma digital del contador</td><td class="check-yes">✓</td><td class="check-yes">✓</td></tr>
-                        <tr><td><strong>Portal por cliente</strong></td><td class="check-no">—</td><td class="check-yes">✓</td></tr>
-                        <tr><td><strong>Flujos de trabajo con reglas</strong></td><td class="check-no">—</td><td class="check-yes">✓</td></tr>
-                        <tr><td><strong>Radar de 10 a 30 clientes a la vez</strong></td><td class="check-no">—</td><td class="check-yes">✓</td></tr>
-                        <tr><td><strong>Asignación a equipo (hasta 5 usuarios)</strong></td><td class="check-no">—</td><td class="check-yes">✓</td></tr>
-                        <tr><td><strong>Balanza y Estado de Resultados del despacho</strong></td><td class="check-no">—</td><td class="check-yes">✓</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="pricing">
-            <div class="container">
-                <h2 class="section-title">Precio claro, sin sorpresas</h2>
-                <div class="pricing-card">
-                    <div class="pricing-badge">Nivel 2 · Plan Fundador</div>
-                    <h3>Entrega Estatus Vencimiento</h3>
-                    <div class="pricing-amount">
-                        <span class="currency">$</span>
-                        <span class="amount">899</span>
-                        <span class="period">MXN/mes</span>
-                    </div>
-                    <p class="pricing-note">IVA incluido · $8,990 al año (ahorra 2 meses)</p>
-                    <ul class="pricing-features">
-                        <li>Todo lo del Nivel 1 incluido</li>
-                        <li>Portal por cliente (clientes ilimitados)</li>
-                        <li>Flujos de trabajo con reglas fijas</li>
-                        <li>Hasta 5 usuarios en tu equipo</li>
-                        <li>Balanza y Estado de Resultados automáticos</li>
-                        <li>Soporte prioritario por WhatsApp</li>
-                        <li>14 días de prueba gratis, sin tarjeta</li>
-                    </ul>
-                    <div class="pricing-cta">
-                        <button class="btn btn-primary btn-large" onclick="toggleView()">Probar Demo Gratis</button>
-                        <a href="https://wa.me/524464044521" class="btn btn-whatsapp btn-large" target="_blank">💬 Contratar por WhatsApp</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="contact">
-            <div class="container">
-                <div class="contact-wrapper">
-                    <h2 class="section-title">Agenda tu demo de 10 minutos</h2>
-                    <p class="section-subtitle">Te mostramos cómo funciona con tus propios clientes. Sin compromiso.</p>
-                    <form class="contact-form" id="contactForm">
-                        <div class="form-group"><input type="text" id="nombre" placeholder="Tu nombre" required></div>
-                        <div class="form-group"><input type="email" id="email" placeholder="Tu correo electrónico" required></div>
-                        <div class="form-group"><input type="tel" id="telefono" placeholder="Tu WhatsApp" required></div>
-                        <div class="form-group">
-                            <select id="clientes" required>
-                                <option value="">¿Cuántos clientes manejas?</option>
-                                <option value="1-10">1 a 10 clientes</option>
-                                <option value="11-20">11 a 20 clientes</option>
-                                <option value="21-30">21 a 30 clientes</option>
-                                <option value="30+">Más de 30 clientes</option>
-                            </select>
-                        </div>
-                        <div class="form-group"><textarea id="mensaje" placeholder="¿Qué te gustaría ver en la demo?" rows="3"></textarea></div>
-                        <button type="submit" class="btn btn-primary btn-large" style="width:100%">Agendar Demo</button>
-                    </form>
-                    <div class="contact-alt">
-                        <p>O contáctanos directamente:</p>
-                        <a href="mailto:celides10@gmail.com" class="contact-link">📧 celides10@gmail.com</a>
-                        <a href="https://wa.me/524464044521" class="contact-link">💬 WhatsApp: 446 404 45 21</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <footer>
-            <div class="container">
-                <p>&copy; 2026 Stack Labs. Todos los derechos reservados.</p>
-                <p>Entrega Estatus Vencimiento es un producto de Stack Labs.</p>
-            </div>
-        </footer>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">Nexus Despacho — Nivel 2</span>
+    <h1>Entrega. Estatus. <em>Vencimiento.</em></h1>
+    <p>El sistema operativo para despachos de 10 a 30 clientes, con equipo.<br>
+    Todo lo de Protocolo Cierre Cero, más el control de todo tu despacho en un solo tablero.</p>
+    <p><strong>No es otro producto. Es el siguiente paso lógico para tu despacho.</strong></p>
+    <div class="cta">
+      <a class="btn" href="#demo">Ver la demo en vivo</a>
+      <a class="btn btn-green" href="https://wa.me/524464044521?text=Hola%2C%20quiero%20ver%20Nexus%20Despacho%20en%2010%20minutos" target="_blank" rel="noopener">Contratar por WhatsApp</a>
     </div>
+    <p class="note">14 días de prueba gratis, sin tarjeta · 100% sin IA, sin caja negra</p>
+  </div>
 
-    <!-- APP DASHBOARD VIEW -->
-    <div id="app-view" class="hidden">
-        <div class="container">
-            <div class="app-header">
-                <h2>Panel de Control · Nivel 2</h2>
-                <p>12 clientes · Noviembre 2026 · 5 usuarios en el equipo</p>
-            </div>
-
-            <div class="dashboard-grid">
-                
-                <!-- PANEL 1: ESTATUS -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">Radar de Estatus</div>
-                        <div class="panel-badge">12 Clientes</div>
-                    </div>
-                    <div class="client-list" id="client-list"></div>
-                </div>
-
-                <!-- PANEL 2: ENTREGA CON FLUJO -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">Portal de Entrega</div>
-                        <div class="panel-badge">Flujo Activo</div>
-                    </div>
-                    <div class="upload-zone" id="upload-zone" onclick="simulateFlow()">
-                        <h4>📁 Simular Entrega de Cliente</h4>
-                        <p>Haz clic para ver el flujo completo: renombra, archiva, asigna y actualiza estatus.</p>
-                    </div>
-                    <div class="progress-container" id="progress-container">
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="progress-fill"></div>
-                        </div>
-                        <div class="progress-text" id="progress-text">Procesando...</div>
-                    </div>
-                    <div class="flow-demo hidden" id="flow-demo">
-                        <div class="flow-step" id="flow-1"><div class="flow-icon">1</div><div class="flow-text">Cliente sube factura a "Gastos"</div></div>
-                        <div class="flow-step" id="flow-2"><div class="flow-icon">2</div><div class="flow-text">Sistema renombra: 2026-11-27_RFC_Gastos.pdf</div></div>
-                        <div class="flow-step" id="flow-3"><div class="flow-icon">3</div><div class="flow-text">Archiva en carpeta del mes</div></div>
-                        <div class="flow-step" id="flow-4"><div class="flow-icon">4</div><div class="flow-text">Asigna a Ana del equipo</div></div>
-                        <div class="flow-step" id="flow-5"><div class="flow-icon">5</div><div class="flow-text">Estatus cambia a "En proceso"</div></div>
-                    </div>
-                </div>
-
-                <!-- PANEL 3: VENCIMIENTO -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">Control de Vencimientos</div>
-                        <div class="panel-badge">Noviembre 2026</div>
-                    </div>
-                    <div class="deadline-list">
-                        <div class="deadline-item">
-                            <div class="deadline-date">17 Nov</div>
-                            <div class="deadline-info">
-                                <div class="deadline-title">Declaración Mensual</div>
-                                <div class="deadline-desc">IVA e ISR Provisional</div>
-                            </div>
-                            <div class="deadline-alert alert-urgent">Urgente</div>
-                        </div>
-                        <div class="deadline-item">
-                            <div class="deadline-date">20 Nov</div>
-                            <div class="deadline-info">
-                                <div class="deadline-title">Nómina Quincenal</div>
-                                <div class="deadline-desc">16-30 Noviembre</div>
-                            </div>
-                            <div class="deadline-alert alert-soon">Próximo</div>
-                        </div>
-                        <div class="deadline-item">
-                            <div class="deadline-date">30 Nov</div>
-                            <div class="deadline-info">
-                                <div class="deadline-title">DIOT</div>
-                                <div class="deadline-desc">Declaración Informativa</div>
-                            </div>
-                            <div class="deadline-alert alert-ok">A tiempo</div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
+  <section>
+    <h2>Qué suma el Nivel 2</h2>
+    <p class="sub">El Nivel 2 no quita nada. Solo suma.</p>
+    <div class="grid4">
+      <div class="card"><h3>📥 Portal por cliente</h3><p>Cada cliente sube sus facturas y recibos en su propio portal. Nada por WhatsApp perdido.</p></div>
+      <div class="card"><h3>⚙️ Flujos con reglas fijas</h3><p>Si sube una factura a Gastos, se renombra, se archiva y se asigna sola. Reglas claras, sin IA adivinando.</p></div>
+      <div class="card"><h3>👥 Asignación a tu equipo</h3><p>Hasta 5 usuarios. Sabes quién tiene qué, sin preguntar por chat.</p></div>
+      <div class="card"><h3>📊 Balanza y Estado de Resultados</h3><p>La vista del despacho, automática, con cifras que cuadran.</p></div>
     </div>
+  </section>
 
-    <!-- TOAST NOTIFICATION -->
-    <div class="toast" id="toast">Acción completada</div>
+  <section>
+    <h2>Nivel 1 vs Nivel 2</h2>
+    <p class="sub">Si ya tienes el Nivel 1, el Nivel 2 te lo incluye todo.</p>
+    <table>
+      <tr><th>Función</th><th>Nivel 1 · $299/mes</th><th>Nivel 2 · $899/mes</th></tr>
+      <tr><td>Ingestor de evidencia</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Generador de pólizas con Plantilla Maestra</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Semáforo fiscal con avisos</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Balanza de comprobación</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Firma digital del contador</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Portal por cliente</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Flujos de trabajo con reglas fijas</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Radar de 10 a 30 clientes a la vez</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Asignación a equipo, hasta 5 usuarios</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Balanza y Estado de Resultados del despacho</td><td class="no">—</td><td class="yes">✓</td></tr>
+    </table>
+    <p style="text-align:center;color:var(--muted);margin-top:12px">En el Nivel 2, lo nuevo es el Estado de Resultados del despacho y la vista de todo el despacho. La Balanza ya la tenías en el Nivel 1.</p>
+  </section>
 
-    <script>
-        // ============ STATE MANAGEMENT ============
-        let isAppView = false;
-        
-        const clients = [
-            { id: 1, name: 'Panadería La Espiga', rfc: 'PLE850101XXX', status: 'pending', days: 3 },
-            { id: 2, name: 'Taller Mecánico Rojas', rfc: 'TMR900515YYY', status: 'received', assigned: 'Ana' },
-            { id: 3, name: 'Clínica Dental Sonrisa', rfc: 'CDS120820ZZZ', status: 'approved' },
-            { id: 4, name: 'Ferretería El Tornillo', rfc: 'FET781105AAA', status: 'pending', days: 5 },
-            { id: 5, name: 'Constructora ABC', rfc: 'CAB850101XXX', status: 'received', assigned: 'Carlos' },
-            { id: 6, name: 'Despacho Legal MX', rfc: 'DLM900515YYY', status: 'approved' },
-            { id: 7, name: 'Tech Solutions SA', rfc: 'TSO120820ZZZ', status: 'received', assigned: 'Ana' },
-            { id: 8, name: 'Restaurante El Sol', rfc: 'RES781105AAA', status: 'pending', days: 7 },
-            { id: 9, name: 'Farmacia Central', rfc: 'FCE850101XXX', status: 'received', assigned: 'Luis' },
-            { id: 10, name: 'Autoescuela Rápida', rfc: 'ARA900515YYY', status: 'approved' },
-            { id: 11, name: 'Estética Belleza', rfc: 'EBE120820ZZZ', status: 'pending', days: 10 },
-            { id: 12, name: 'Papelería El Lápiz', rfc: 'PEL781105AAA', status: 'received', assigned: 'Ana' }
-        ];
+  <section id="demo">
+    <h2>Demo en vivo: 12 clientes, un tablero</h2>
+    <p class="sub">Noviembre 2026 · 5 usuarios en el equipo · Haz clic en “Simular entrega” y mira el flujo completo.</p>
 
-        // ============ VIEW TOGGLING ============
-        function toggleView() {
-            isAppView = !isAppView;
-            const landing = document.getElementById('landing-view');
-            const app = document.getElementById('app-view');
-            const navBtn = document.getElementById('nav-btn');
-            const navLogo = document.getElementById('nav-logo');
+    <div class="demo">
+      <div class="counters">
+        <div class="counter"><b id="totalClientes">12</b><span>Total de clientes</span></div>
+        <div class="counter"><b id="countPendientes">4</b><span>Pendientes</span></div>
+        <div class="counter"><b id="countProceso">5</b><span>En proceso</span></div>
+        <div class="counter"><b id="countAprobados">3</b><span>Aprobados</span></div>
+      </div>
 
-            if (isAppView) {
-                landing.classList.add('hidden');
-                app.classList.remove('hidden');
-                navBtn.textContent = 'Salir de Demo';
-                navBtn.classList.remove('btn-primary');
-                navBtn.classList.add('btn-secondary');
-                navLogo.innerHTML = 'Stack Labs <span>| Dashboard</span>';
-                renderClients();
-                window.scrollTo(0, 0);
-            } else {
-                app.classList.add('hidden');
-                landing.classList.remove('hidden');
-                navBtn.textContent = 'Probar Demo';
-                navBtn.classList.remove('btn-secondary');
-                navBtn.classList.add('btn-primary');
-                navLogo.innerHTML = 'Stack Labs <span>| Nivel 2</span>';
-                window.scrollTo(0, 0);
-            }
-        }
+      <h3 style="margin:16px 0 8px">Radar de estatus</h3>
+      <div id="clientList"></div>
 
-        // ============ CLIENT STATUS LOGIC ============
-        function renderClients() {
-            const list = document.getElementById('client-list');
-            list.innerHTML = '';
-            
-            clients.forEach(client => {
-                let statusText = '';
-                let statusClass = '';
-                let actionText = '';
-                let nextStatus = '';
-                let extraInfo = '';
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <button class="btn" id="btnSimular" type="button">▶ Simular entrega</button>
+        <button class="btn btn-ghost" id="btnReset" type="button">Reiniciar demo</button>
+      </div>
 
-                if (client.status === 'pending') {
-                    statusText = 'Pendiente'; statusClass = 'status-pending';
-                    actionText = 'Recibir'; nextStatus = 'received';
-                    extraInfo = `<span style="font-size:0.7rem;color:var(--danger-red);margin-left:4px;">${client.days}d</span>`;
-                } else if (client.status === 'received') {
-                    statusText = 'En proceso'; statusClass = 'status-received';
-                    actionText = 'Aprobar'; nextStatus = 'approved';
-                    extraInfo = `<span style="font-size:0.7rem;color:var(--text-secondary);margin-left:4px;">→ ${client.assigned}</span>`;
-                } else {
-                    statusText = 'Aprobado'; statusClass = 'status-approved';
-                    actionText = 'Reiniciar'; nextStatus = 'pending';
-                    extraInfo = '';
-                }
+      <div class="flow" id="flowBox" style="display:none">
+        <strong>Flujo de entrega — Panadería La Espiga</strong>
+        <div class="progress"><i id="progressBar"></i></div>
+        <div class="flow-step" id="step1">Detecta el archivo subido al portal</div>
+        <div class="flow-step" id="step2">Lo renombra como <strong>2026-11-27_RFC_Gastos.pdf</strong></div>
+        <div class="flow-step" id="step3">Lo archiva en la carpeta 2026 / Noviembre / Gastos</div>
+        <div class="flow-step" id="step4">Lo asigna a Ana del equipo</div>
+        <div class="flow-step" id="step5">Actualiza el estatus a “En proceso”</div>
+        <p id="flowDone" style="display:none;color:#166534;font-weight:800;margin-top:10px">¡Flujo completado! Estatus actualizado.</p>
+      </div>
 
-                const item = document.createElement('div');
-                item.className = 'client-item';
-                item.innerHTML = `
-                    <div class="client-info">
-                        <span class="client-name">${client.name} ${extraInfo}</span>
-                        <span class="client-rfc">${client.rfc}</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <span class="status-badge ${statusClass}">${statusText}</span>
-                        <button class="action-btn" onclick="updateStatus(${client.id}, '${nextStatus}')">${actionText}</button>
-                    </div>
-                `;
-                list.appendChild(item);
-            });
-        }
+      <div class="grid3" style="margin-top:22px">
+        <div class="card"><h3>Control de vencimientos</h3><p><strong>17 Nov</strong> · Declaración Mensual · Urgente<br><strong>20 Nov</strong> · Nómina Quincenal · Próximo<br><strong>30 Nov</strong> · DIOT · A tiempo</p></div>
+        <div class="card"><h3>Estado de Resultados — Nov 2026</h3><p>Ingresos: $98,600.00<br>Egresos: $66,031.00<br><strong>Utilidad: $32,569.00</strong><br><span style="font-size:13px">98,600 − 66,031 = 32,569. Cifras que cuadran.</span></p></div>
+        <div class="card"><h3>Balanza de comprobación</h3><p><strong>Cuadrada · Diferencia $0.00</strong><br>Sin pendientes olvidados.<br>Sin caja negra, 100% con reglas fijas.</p></div>
+      </div>
+    </div>
+  </section>
 
-        function updateStatus(id, newStatus) {
-            const client = clients.find(c => c.id === id);
-            if (client) {
-                client.status = newStatus;
-                if (newStatus === 'received') client.assigned = 'Tú';
-                renderClients();
-                showToast(`${client.name}: estatus actualizado`);
-            }
-        }
+  <section>
+    <div class="price-box">
+      <span class="badge">Nivel 2 · Plan Fundador</span>
+      <p style="margin-top:16px">Todo lo del Nivel 1 incluido</p>
+      <div class="big">$899 MXN/mes</div>
+      <p>IVA incluido · $8,990 al año (ahorra 2 meses)<br>14 días de prueba gratis, sin tarjeta · Hasta 5 usuarios</p>
+      <a class="btn btn-green" href="https://wa.me/524464044521?text=Hola%2C%20quiero%20contratar%20Nexus%20Despacho%20%24899%20al%20mes" target="_blank" rel="noopener">Contratar por WhatsApp</a>
+      <a class="btn btn-ghost" href="mailto:celides10@gmail.com?subject=Quiero%20Nexus%20Despacho%20-%20Nivel%202">Escríbeme por correo</a>
+    </div>
+  </section>
 
-        // ============ FLOW SIMULATION ============
-        function simulateFlow() {
-            const zone = document.getElementById('upload-zone');
-            const container = document.getElementById('progress-container');
-            const fill = document.getElementById('progress-fill');
-            const text = document.getElementById('progress-text');
-            const flowDemo = document.getElementById('flow-demo');
+  <section class="faq">
+    <h2>Preguntas frecuentes</h2>
+    <p class="sub">Sin letra chica.</p>
+    <details><summary>¿Es con inteligencia artificial?</summary><p>No. El Nivel 2 es 100% sin IA, con reglas fijas. Si algo se asigna o se archiva, es porque la regla lo dijo, no porque una IA lo adivinó.</p></details>
+    <details><summary>¿Tengo que cambiar mi forma de trabajar?</summary><p>No. Seguimos tu proceso actual y lo ponemos en el tablero. Tú nos dices cómo trabajas y lo ajustamos a tu despacho, es traje a la medida.</p></details>
+    <details><summary>¿Qué pasa si tengo más de 30 clientes?</summary><p>Escríbenos por WhatsApp al 446 404 45 21 y lo vemos como Nivel 3, para despachos grandes.</p></details>
+  </section>
 
-            zone.style.display = 'none';
-            container.style.display = 'block';
-            flowDemo.classList.remove('hidden');
-            fill.style.width = '0%';
-            
-            // Reset flow steps
-            for (let i = 1; i <= 5; i++) {
-                document.getElementById(`flow-${i}`).classList.remove('active', 'completed');
-            }
+  <section>
+    <div class="contact-box">
+      <h2 style="margin-bottom:6px">¿Lo quieres ver en 10 minutos?</h2>
+      <p class="sub" style="margin-bottom:8px">Sin formulario. Directo conmigo, Juan Carlos, de Stack Labs.</p>
+      <a class="big-link" href="https://wa.me/524464044521" target="_blank" rel="noopener">💬 WhatsApp: 446 404 45 21</a>
+      <a class="big-link" href="mailto:celides10@gmail.com">📧 celides10@gmail.com</a>
+      <p style="color:var(--muted)">Querétaro, México · Stack Labs</p>
+    </div>
+  </section>
+</div>
 
-            let progress = 0;
-            let flowStep = 1;
-            const interval = setInterval(() => {
-                progress += 5;
-                fill.style.width = `${progress}%`;
-                
-                if (progress >= 20 && flowStep === 1) {
-                    document.getElementById('flow-1').classList.add('active');
-                    text.textContent = 'Cliente subió factura a Gastos...';
-                    flowStep = 2;
-                } else if (progress >= 40 && flowStep === 2) {
-                    document.getElementById('flow-1').classList.remove('active');
-                    document.getElementById('flow-1').classList.add('completed');
-                    document.getElementById('flow-2').classList.add('active');
-                    text.textContent = 'Renombrando: 2026-11-27_RFC_Gastos.pdf';
-                    flowStep = 3;
-                } else if (progress >= 60 && flowStep === 3) {
-                    document.getElementById('flow-2').classList.remove('active');
-                    document.getElementById('flow-2').classList.add('completed');
-                    document.getElementById('flow-3').classList.add('active');
-                    text.textContent = 'Archivando en carpeta Noviembre...';
-                    flowStep = 4;
-                } else if (progress >= 80 && flowStep === 4) {
-                    document.getElementById('flow-3').classList.remove('active');
-                    document.getElementById('flow-3').classList.add('completed');
-                    document.getElementById('flow-4').classList.add('active');
-                    text.textContent = 'Asignando a Ana del equipo...';
-                    flowStep = 5;
-                } else if (progress >= 100 && flowStep === 5) {
-                    document.getElementById('flow-4').classList.remove('active');
-                    document.getElementById('flow-4').classList.add('completed');
-                    document.getElementById('flow-5').classList.add('active', 'completed');
-                    text.textContent = '¡Flujo completado! Estatus actualizado.';
-                    text.style.color = 'var(--success-green)';
-                    
-                    // Update first pending client
-                    const pendingClient = clients.find(c => c.status === 'pending');
-                    if (pendingClient) {
-                        setTimeout(() => {
-                            updateStatus(pendingClient.id, 'received');
-                        }, 500);
-                    }
-                    
-                    showToast('Flujo completado: Ana tiene nueva tarea');
-                    clearInterval(interval);
-                }
-            }, 150);
-        }
+<footer>
+  <p><strong>Nexus Despacho</strong> es un producto de Stack Labs. © 2026 Stack Labs.<br>
+  WhatsApp <a href="https://wa.me/524464044521">446 404 45 21</a> · <a href="mailto:celides10@gmail.com">celides10@gmail.com</a></p>
+</footer>
 
-        // ============ TOAST NOTIFICATION ============
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
+<div class="toast" id="toast"></div>
 
-        // ============ CONTACT FORM ============
-        const contactForm = document.getElementById('contactForm');
-        if (contactForm) {
-            contactForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const nombre = document.getElementById('nombre').value;
-                showToast(`¡Gracias ${nombre}! Te contactaremos en 24 horas.`);
-                contactForm.reset();
-            });
-        }
-    </script>
+<script>
+// Datos iniciales. Cada cliente guarda sus días originales para que
+// al reiniciar nunca aparezca "undefined".
+var INITIAL = [
+  {id:1, name:"Panadería La Espiga", status:"pendiente", days:3, origDays:3, assignee:""},
+  {id:2, name:"Ferretería El Tornillo", status:"pendiente", days:5, origDays:5, assignee:""},
+  {id:3, name:"Restaurante El Sol", status:"pendiente", days:7, origDays:7, assignee:""},
+  {id:4, name:"Estética Belleza", status:"pendiente", days:10, origDays:10, assignee:""},
+  {id:5, name:"Taller Mecánico Rojas", status:"proceso", days:2, origDays:2, assignee:"Ana"},
+  {id:6, name:"Constructora ABC", status:"proceso", days:4, origDays:4, assignee:"Carlos"},
+  {id:7, name:"Tech Solutions SA", status:"proceso", days:6, origDays:6, assignee:"Ana"},
+  {id:8, name:"Farmacia Central", status:"proceso", days:1, origDays:1, assignee:"Luis"},
+  {id:9, name:"Papelería El Lápiz", status:"proceso", days:5, origDays:5, assignee:"Ana"},
+  {id:10, name:"Clínica Dental Sonrisa", status:"aprobado", days:2, origDays:2, assignee:"Ana"},
+  {id:11, name:"Despacho Legal MX", status:"aprobado", days:4, origDays:4, assignee:"Carlos"},
+  {id:12, name:"Autoescuela Rápida", status:"aprobado", days:6, origDays:6, assignee:"Luis"}
+];
+var clients = JSON.parse(JSON.stringify(INITIAL));
+var toastTimer = null;
+
+function statusLabel(s){
+  if(s==="pendiente") return "PENDIENTE";
+  if(s==="proceso") return "EN PROCESO";
+  return "APROBADO";
+}
+function statusClass(s){
+  if(s==="pendiente") return "pill-pendiente";
+  if(s==="proceso") return "pill-proceso";
+  return "pill-aprobado";
+}
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.style.display = "none"; }, 4000);
+}
+function render(){
+  var list = document.getElementById("clientList");
+  list.innerHTML = "";
+  var p=0, pr=0, a=0;
+  clients.forEach(function(c){
+    if(c.status==="pendiente") p++;
+    if(c.status==="proceso") pr++;
+    if(c.status==="aprobado") a++;
+    var days = (typeof c.days === "number" ? c.days : c.origDays);
+    var meta = "";
+    if(c.status==="pendiente") meta = days + "d para vencer";
+    if(c.status==="proceso") meta = "→ " + (c.assignee || "Ana") + " · " + days + "d";
+    if(c.status==="aprobado") meta = "Aprobado · → " + (c.assignee || "Ana");
+    var btn = "";
+    if(c.status==="pendiente") btn = '<button class="mini-btn" onclick="receiveClient('+c.id+')">Recibir</button>';
+    if(c.status==="proceso") btn = '<button class="mini-btn" onclick="approveClient('+c.id+')">Aprobar</button>';
+    if(c.status==="aprobado") btn = '<button class="mini-btn" onclick="resetClient('+c.id+')">Reiniciar</button>';
+    var div = document.createElement("div");
+    div.className = "client";
+    div.innerHTML = '<div><div class="client-name"></div><div class="client-meta"></div></div>' +
+      '<div style="display:flex;gap:10px;align-items:center"><span class="pill '+statusClass(c.status)+'">'+statusLabel(c.status)+'</span>'+btn+'</div>';
+    div.querySelector(".client-name").textContent = c.name;
+    div.querySelector(".client-meta").textContent = meta;
+    list.appendChild(div);
+  });
+  document.getElementById("totalClientes").textContent = clients.length;
+  document.getElementById("countPendientes").textContent = p;
+  document.getElementById("countProceso").textContent = pr;
+  document.getElementById("countAprobados").textContent = a;
+}
+function receiveClient(id){
+  var c = clients.find(function(x){ return x.id===id; });
+  if(!c) return;
+  c.status = "proceso";
+  c.assignee = "Ana";
+  render();
+  showToast("Ana tiene una nueva tarea asignada");
+}
+function approveClient(id){
+  var c = clients.find(function(x){ return x.id===id; });
+  if(!c) return;
+  c.status = "aprobado";
+  render();
+  showToast(c.name + ": estatus actualizado");
+}
+function resetClient(id){
+  var c = clients.find(function(x){ return x.id===id; });
+  if(!c) return;
+  // Corrección del bug "undefinedd": se restauran los días originales
+  // guardados en origDays, nunca se usa un campo vacío.
+  c.status = "pendiente";
+  c.days = c.origDays;
+  c.assignee = "";
+  render();
+  showToast(c.name + ": volvió a Pendiente");
+}
+document.getElementById("btnReset").addEventListener("click", function(){
+  clients = JSON.parse(JSON.stringify(INITIAL));
+  document.getElementById("flowBox").style.display = "none";
+  document.getElementById("flowDone").style.display = "none";
+  document.getElementById("progressBar").style.width = "0%";
+  for(var i=1;i<=5;i++){ document.getElementById("step"+i).classList.remove("done"); }
+  render();
+  showToast("Demo reiniciada: 4 pendientes, 5 en proceso, 3 aprobados");
+});
+document.getElementById("btnSimular").addEventListener("click", function(){
+  var target = clients.find(function(x){ return x.status==="pendiente"; });
+  if(!target){
+    showToast("Ya no hay clientes pendientes. Reinicia la demo.");
+    return;
+  }
+  var box = document.getElementById("flowBox");
+  box.style.display = "block";
+  document.getElementById("flowDone").style.display = "none";
+  for(var i=1;i<=5;i++){ document.getElementById("step"+i).classList.remove("done"); }
+  document.getElementById("progressBar").style.width = "0%";
+  var steps = [1,2,3,4,5];
+  steps.forEach(function(n, idx){
+    setTimeout(function(){
+      document.getElementById("step"+n).classList.add("done");
+      document.getElementById("progressBar").style.width = ((idx+1)*20) + "%";
+      if(n===5){
+        target.status = "proceso";
+        target.assignee = "Ana";
+        render();
+        document.getElementById("flowDone").style.display = "block";
+        showToast("Ana tiene una nueva tarea asignada");
+      }
+    }, 700 * (idx+1));
+  });
+});
+render();
+</script>
 </body>
 </html>
