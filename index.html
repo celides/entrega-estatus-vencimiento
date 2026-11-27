@@ -4,115 +4,417 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrega Estatus Vencimiento | Stack Labs</title>
-    <meta name="description" content="El portal de control para despachos contables. Sin WhatsApp. Sin pendientes olvidados.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="El sistema operativo para despachos contables. Gestiona entregas, estatus y vencimientos en un solo lugar.">
     <style>
-        /* ============ APPLE BRANDING VARIABLES ============ */
+        /* ============ APPLE BRANDING SYSTEM ============ */
         :root {
-            --bg-main: #FBFBFA;
-            --bg-card: #FFFFFF;
-            --bg-secondary: #F5F5F7;
-            --text-primary: #1D1D1F;
-            --text-secondary: #86868B;
-            --accent-blue: #0071E3;
-            --accent-blue-hover: #0077ED;
-            --success-green: #34C759;
-            --warning-amber: #FF9F0A;
-            --danger-red: #FF3B30;
-            --border-light: rgba(0, 0, 0, 0.06);
-            --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.04);
-            --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.08);
-            --radius-card: 18px;
-            --radius-btn: 980px;
+            --bg-main: #f5f5f7;
+            --bg-card: #ffffff;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --accent-blue: #0071e3;
+            --accent-blue-hover: #0077ed;
+            --success-green: #34c759;
+            --warning-orange: #ff9500;
+            --danger-red: #ff3b30;
+            --border-light: rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--font-stack);
             background-color: var(--bg-main);
             color: var(--text-primary);
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
         }
 
-        .hidden { display: none !important; }
         .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+        .hidden { display: none !important; }
 
-        /* ============ HEADER ============ */
-        header {
+        /* ============ NAVIGATION ============ */
+        nav {
             position: fixed; top: 0; left: 0; right: 0;
-            background: rgba(251, 251, 250, 0.8);
+            background: rgba(245, 245, 247, 0.8);
             backdrop-filter: saturate(180%) blur(20px);
             -webkit-backdrop-filter: saturate(180%) blur(20px);
             border-bottom: 1px solid var(--border-light);
             z-index: 1000; height: 52px;
             display: flex; align-items: center;
         }
-        .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        .logo { font-size: 21px; font-weight: 600; color: var(--text-primary); text-decoration: none; letter-spacing: -0.5px; }
-        .logo span { color: var(--text-secondary); font-weight: 400; }
-        nav { display: flex; gap: 32px; align-items: center; }
-        nav a { color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 400; transition: color 0.2s; }
-        nav a:hover { color: var(--text-primary); }
-        .btn-nav { background: var(--accent-blue); color: white !important; padding: 6px 16px; border-radius: var(--radius-btn); font-weight: 500 !important; }
-        .btn-nav:hover { background: var(--accent-blue-hover); }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .logo { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); text-decoration: none; letter-spacing: -0.02em; }
+        .logo span { color: var(--text-secondary); font-weight: 400; margin-left: 4px; }
+        
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 8px 16px; border-radius: 980px;
+            font-size: 0.85rem; font-weight: 500; text-decoration: none;
+            transition: all 0.2s ease; border: none; cursor: pointer;
+        }
+        .btn-primary { background: var(--accent-blue); color: white; }
+        .btn-primary:hover { background: var(--accent-blue-hover); }
+        .btn-secondary { background: transparent; color: var(--accent-blue); }
+        .btn-secondary:hover { background: rgba(0, 113, 227, 0.08); }
+        .btn-large { padding: 12px 24px; font-size: 1rem; }
 
         /* ============ LANDING PAGE ============ */
-        .hero { padding: 160px 0 100px; text-align: center; }
-        .hero h1 { font-size: clamp(40px, 5vw, 64px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 24px; color: var(--text-primary); }
-        .hero p { font-size: clamp(18px, 2vw, 24px); font-weight: 400; color: var(--text-secondary); max-width: 680px; margin: 0 auto 40px; line-height: 1.4; }
-        .hero-cta { display: flex; gap: 16px; justify-content: center; }
-        
-        .btn-primary {
-            background: var(--accent-blue); color: white;
-            padding: 12px 28px; border-radius: var(--radius-btn);
-            font-size: 17px; font-weight: 500; border: none; cursor: pointer;
-            transition: background 0.2s, transform 0.2s; text-decoration: none; display: inline-block;
+        .hero { padding: 120px 0 80px; text-align: center; }
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700;
+            letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 20px;
+            color: var(--text-primary);
         }
-        .btn-primary:hover { background: var(--accent-blue-hover); transform: scale(1.02); }
-        .btn-secondary {
-            background: transparent; color: var(--accent-blue);
-            padding: 12px 28px; border-radius: var(--radius-btn);
-            font-size: 17px; font-weight: 500; border: none; cursor: pointer;
-            transition: background 0.2s; text-decoration: none; display: inline-block;
+        .hero h1 span { color: var(--accent-blue); }
+        .hero p {
+            font-size: 1.25rem; color: var(--text-secondary);
+            max-width: 600px; margin: 0 auto 40px; font-weight: 400;
         }
-        .btn-secondary:hover { background: rgba(0, 113, 227, 0.08); }
 
-        /* Features Grid */
-        .features { padding: 80px 0; background: var(--bg-secondary); }
-        .section-title { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; text-align: center; margin-bottom: 60px; }
-        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+        .features { padding: 60px 0; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
         .feature-card {
-            background: var(--bg-card); padding: 40px 32px; border-radius: var(--radius-card);
-            box-shadow: var(--shadow-soft); border: 1px solid var(--border-light);
-            transition: transform 0.3s, box-shadow 0.3s;
+            background: var(--bg-card); border-radius: var(--radius-md);
+            padding: 32px; box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-        .feature-icon { width: 48px; height: 48px; background: var(--bg-secondary); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
-        .feature-icon svg { width: 24px; height: 24px; stroke: var(--accent-blue); }
-        .feature-card h3 { font-size: 21px; font-weight: 600; margin-bottom: 12px; letter-spacing: -0.01em; }
-        .feature-card p { color: var(--text-secondary); font-size: 16px; line-height: 1.5; }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .feature-icon { font-size: 2rem; margin-bottom: 16px; }
+        .feature-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+        .feature-card p { color: var(--text-secondary); font-size: 0.95rem; }
 
         /* ============ APP DASHBOARD ============ */
-        #app-dashboard { padding-top: 100px; min-height: 100vh; }
-        .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
-        .app-title { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
-        .btn-exit { background: transparent; border: 1px solid var(--border-light); color: var(--text-secondary); padding: 8px 16px; border-radius: var(--radius-btn); cursor: pointer; font-size: 14px; transition: 0.2s; }
-        .btn-exit:hover { border-color: var(--danger-red); color: var(--danger-red); }
+        .app-header { padding: 80px 0 40px; }
+        .app-header h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+        .app-header p { color: var(--text-secondary); margin-top: 8px; }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 40px; }
-        .stat-card { background: var(--bg-card); padding: 24px; border-radius: var(--radius-card); box-shadow: var(--shadow-soft); border: 1px solid var(--border-light); }
-        .stat-label { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-        .stat-value { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
-        .stat-value.blue { color: var(--accent-blue); }
-        .stat-value.amber { color: var(--warning-amber); }
-        .stat-value.green { color: var(--success-green); }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 40px; }
+        @media (min-width: 768px) { .dashboard-grid { grid-template-columns: 1fr 1fr; } }
+        @media (min-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr 1fr 1fr; } }
 
-        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
-        @media (max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } }
+        .panel {
+            background: var(--bg-card); border-radius: var(--radius-md);
+            padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
+        }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light); }
+        .panel-title { font-size: 1.1rem; font-weight: 600; }
+        .panel-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 980px; background: var(--bg-main); color: var(--text-secondary); font-weight: 500; }
 
-        .panel { background: var(--bg-card); padding: 32px; border-radius: var(--radius-card); box-shadow: var(--shadow-soft); border: 1px solid var(--border-light); margin-bottom: 32px; }
-        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .panel-title { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+        /* Status List */
+        .client-list { display: flex; flex-direction: column; gap: 12px; }
+        .client-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 16px; background: var(--bg-main); border-radius: var(--radius-sm);
+            transition: background 0.2s;
+        }
+        .client-info { display: flex; flex-direction: column; }
+        .client-name { font-weight: 500; font-size: 0.95rem; }
+        .client-rfc { font-size: 0.8rem; color: var(--text-secondary); }
+        
+        .status-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 980px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+        .status-pending { background: #e8e8ed; color: var(--text-secondary); }
+        .status-received { background: rgba(0, 113, 227, 0.1); color: var(--accent-blue); }
+        .status-approved { background: rgba(52, 199, 89, 0.1); color: var(--success-green); }
+
+        .action-btn { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-size: 0.85rem; font-weight: 500; padding: 4px 8px; border-radius: 6px; transition: background 0.2s; }
+        .action-btn:hover { background: rgba(0, 113, 227, 0.1); }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed #d2d2d7; border-radius: var(--radius-sm);
+            padding: 40px 20px; text-align: center; cursor: pointer;
+            transition: all 0.2s; background: var(--bg-main);
+        }
+        .upload-zone:hover { border-color: var(--accent-blue); background: rgba(0, 113, 227, 0.02); }
+        .upload-zone h4 { font-size: 1.1rem; margin-bottom: 8px; font-weight: 600; }
+        .upload-zone p { font-size: 0.9rem; color: var(--text-secondary); }
+        .progress-container { margin-top: 16px; display: none; }
+        .progress-bar-bg { width: 100%; height: 6px; background: var(--bg-main); border-radius: 3px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--accent-blue); width: 0%; transition: width 0.3s ease; }
+        .progress-text { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; text-align: center; }
+
+        /* Deadlines */
+        .deadline-list { display: flex; flex-direction: column; gap: 12px; }
+        .deadline-item { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+        .deadline-item:last-child { border-bottom: none; }
+        .deadline-date { font-weight: 600; font-size: 0.95rem; min-width: 80px; }
+        .deadline-info { flex: 1; }
+        .deadline-title { font-size: 0.95rem; font-weight: 500; }
+        .deadline-desc { font-size: 0.8rem; color: var(--text-secondary); }
+        .deadline-alert { font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+        .alert-urgent { background: rgba(255, 59, 48, 0.1); color: var(--danger-red); }
+        .alert-soon { background: rgba(255, 149, 0, 0.1); color: var(--warning-orange); }
+        .alert-ok { background: rgba(52, 199, 89, 0.1); color: var(--success-green); }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary); color: white; padding: 12px 24px;
+            border-radius: 980px; font-size: 0.9rem; font-weight: 500;
+            box-shadow: var(--shadow-md); opacity: 0; transition: all 0.3s ease; z-index: 2000;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="container nav-content">
+            <a href="#" class="logo" id="nav-logo">Stack Labs <span>| Entrega Estatus Vencimiento</span></a>
+            <button class="btn btn-primary" id="nav-btn" onclick="toggleView()">Probar Demo</button>
+        </div>
+    </nav>
+
+    <!-- LANDING PAGE VIEW -->
+    <div id="landing-view">
+        <section class="hero container">
+            <h1>Entrega. Estatus.<br><span>Vencimiento.</span></h1>
+            <p>El sistema operativo para despachos contables. Deja de perseguir clientes en WhatsApp y controla todo tu flujo en un solo lugar.</p>
+            <button class="btn btn-primary btn-large" onclick="toggleView()">Iniciar Demo Interactiva</button>
+        </section>
+
+        <section class="features container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📥</div>
+                    <h3>Entrega</h3>
+                    <p>Un portal limpio para cada cliente. Suben sus facturas y documentos directamente. Se acabó el caos de WhatsApp.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3>Estatus</h3>
+                    <p>Un radar visual en tiempo real. Sabes exactamente qué cliente está pendiente, cuál está en proceso y cuál ya está aprobado.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Vencimiento</h3>
+                    <p>Alertas automáticas antes de que sea tarde. El sistema recuerda al cliente y a ti las fechas críticas del SAT.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- APP DASHBOARD VIEW -->
+    <div id="app-view" class="hidden">
+        <div class="container">
+            <div class="app-header">
+                <h2>Panel de Control</h2>
+                <p>Gestión de clientes para Noviembre 2026</p>
+            </div>
+
+            <div class="dashboard-grid">
+                
+                <!-- PANEL 1: ESTATUS -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Radar de Estatus</div>
+                        <div class="panel-badge">4 Clientes</div>
+                    </div>
+                    <div class="client-list" id="client-list">
+                        <!-- Clients injected by JS -->
+                    </div>
+                </div>
+
+                <!-- PANEL 2: ENTREGA -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Portal de Entrega</div>
+                        <div class="panel-badge">Cliente Activo</div>
+                    </div>
+                    <div class="upload-zone" id="upload-zone" onclick="simulateUpload()">
+                        <h4>📁 Simular Carga de Archivos</h4>
+                        <p>Haz clic para simular que "Constructora ABC" sube 12 facturas XML.</p>
+                    </div>
+                    <div class="progress-container" id="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">Procesando archivos...</div>
+                    </div>
+                </div>
+
+                <!-- PANEL 3: VENCIMIENTO -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Control de Vencimientos</div>
+                        <div class="panel-badge">Noviembre 2026</div>
+                    </div>
+                    <div class="deadline-list">
+                        <div class="deadline-item">
+                            <div class="deadline-date">17 Nov</div>
+                            <div class="deadline-info">
+                                <div class="deadline-title">Declaración Mensual</div>
+                                <div class="deadline-desc">IVA e ISR Provisional</div>
+                            </div>
+                            <div class="deadline-alert alert-urgent">Urgente</div>
+                        </div>
+                        <div class="deadline-item">
+                            <div class="deadline-date">20 Nov</div>
+                            <div class="deadline-info">
+                                <div class="deadline-title">Nómina Quincenal</div>
+                                <div class="deadline-desc">16-30 Noviembre</div>
+                            </div>
+                            <div class="deadline-alert alert-soon">Próximo</div>
+                        </div>
+                        <div class="deadline-item">
+                            <div class="deadline-date">30 Nov</div>
+                            <div class="deadline-info">
+                                <div class="deadline-title">DIOT</div>
+                                <div class="deadline-desc">Declaración Informativa</div>
+                            </div>
+                            <div class="deadline-alert alert-ok">A tiempo</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">Acción completada</div>
+
+    <script>
+        // ============ STATE MANAGEMENT ============
+        let isAppView = false;
+        
+        const clients = [
+            { id: 1, name: 'Constructora ABC', rfc: 'CAB850101XXX', status: 'pending' },
+            { id: 2, name: 'Despacho Legal MX', rfc: 'DLM900515YYY', status: 'received' },
+            { id: 3, name: 'Tech Solutions SA', rfc: 'TSO120820ZZZ', status: 'approved' },
+            { id: 4, name: 'Restaurante El Sol', rfc: 'RES781105AAA', status: 'pending' }
+        ];
+
+        // ============ VIEW TOGGLING ============
+        function toggleView() {
+            isAppView = !isAppView;
+            const landing = document.getElementById('landing-view');
+            const app = document.getElementById('app-view');
+            const navBtn = document.getElementById('nav-btn');
+            const navLogo = document.getElementById('nav-logo');
+
+            if (isAppView) {
+                landing.classList.add('hidden');
+                app.classList.remove('hidden');
+                navBtn.textContent = 'Salir de Demo';
+                navBtn.classList.remove('btn-primary');
+                navBtn.classList.add('btn-secondary');
+                navLogo.innerHTML = 'Stack Labs <span>| Dashboard</span>';
+                renderClients();
+                window.scrollTo(0, 0);
+            } else {
+                app.classList.add('hidden');
+                landing.classList.remove('hidden');
+                navBtn.textContent = 'Probar Demo';
+                navBtn.classList.remove('btn-secondary');
+                navBtn.classList.add('btn-primary');
+                navLogo.innerHTML = 'Stack Labs <span>| Entrega Estatus Vencimiento</span>';
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // ============ CLIENT STATUS LOGIC ============
+        function renderClients() {
+            const list = document.getElementById('client-list');
+            list.innerHTML = '';
+            
+            clients.forEach(client => {
+                let statusText = '';
+                let statusClass = '';
+                let actionText = '';
+                let nextStatus = '';
+
+                if (client.status === 'pending') {
+                    statusText = 'Pendiente'; statusClass = 'status-pending';
+                    actionText = 'Marcar Recibido'; nextStatus = 'received';
+                } else if (client.status === 'received') {
+                    statusText = 'Recibido'; statusClass = 'status-received';
+                    actionText = 'Aprobar'; nextStatus = 'approved';
+                } else {
+                    statusText = 'Aprobado'; statusClass = 'status-approved';
+                    actionText = 'Reiniciar'; nextStatus = 'pending';
+                }
+
+                const item = document.createElement('div');
+                item.className = 'client-item';
+                item.innerHTML = `
+                    <div class="client-info">
+                        <span class="client-name">${client.name}</span>
+                        <span class="client-rfc">${client.rfc}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                        <button class="action-btn" onclick="updateStatus(${client.id}, '${nextStatus}')">${actionText}</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function updateStatus(id, newStatus) {
+            const client = clients.find(c => c.id === id);
+            if (client) {
+                client.status = newStatus;
+                renderClients();
+                showToast(`Estatus actualizado: ${client.name}`);
+            }
+        }
+
+        // ============ UPLOAD SIMULATION ============
+        function simulateUpload() {
+            const zone = document.getElementById('upload-zone');
+            const container = document.getElementById('progress-container');
+            const fill = document.getElementById('progress-fill');
+            const text = document.getElementById('progress-text');
+
+            zone.style.display = 'none';
+            container.style.display = 'block';
+            fill.style.width = '0%';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                fill.style.width = `${progress}%`;
+                
+                if (progress < 40) text.textContent = 'Leyendo archivos XML...';
+                else if (progress < 80) text.textContent = 'Validando UUIDs y RFCs...';
+                else text.textContent = 'Clasificando en expediente...';
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    text.textContent = '¡12 facturas entregadas exitosamente!';
+                    text.style.color = 'var(--success-green)';
+                    showToast('Entrega completada: Constructora ABC');
+                    
+                    // Auto-update client status
+                    const client = clients.find(c => c.name === 'Constructora ABC');
+                    if (client && client.status === 'pending') {
+                        setTimeout(() => {
+                            updateStatus(client.id, 'received');
+                        }, 1000);
+                    }
+                }
+            }, 200);
+        }
+
+        // ============ TOAST NOTIFICATION ============
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
