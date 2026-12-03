@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexus Despacho | Entrega. Estatus. Vencimiento. — MetaStack Labs, Nivel 2</title>
-<meta name="description" content="Nexus Despacho de MetaStack Labs: el sistema operativo para despachos contables de 10 a 30 clientes, con equipo. Entrega, estatus y vencimiento en un solo tablero. $899 MXN/mes, IVA incluido.">
+<meta name="description" content="Nexus Despacho de MetaStack Labs: el sistema operativo para despachos contables de 10 a 30 clientes, con equipo. OCR, dictado por voz e ingestor por WhatsApp. Entrega, estatus y vencimiento en un solo tablero. $899 MXN/mes, IVA incluido.">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#2563eb;--blue-dark:#1e40af;--ink:#0f172a;--muted:#64748b;--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--green:#16a34a;--amber:#d97706;--red:#dc2626}
@@ -16,11 +20,13 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line)
 .logo{font-weight:800;font-size:18px}
 .logo span{color:var(--blue)}
 .badge{display:inline-block;background:#dbeafe;color:var(--blue-dark);font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px;letter-spacing:.04em}
+.badge-n2{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.04em}
 .btn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:12px 22px;border-radius:10px;border:0;cursor:pointer;font-size:16px}
 .btn:hover{background:var(--blue-dark)}
 .btn-green{background:#25d366;color:#fff}
 .btn-green:hover{background:#1eb856}
 .btn-ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .hero{padding:64px 0 40px;text-align:center;background:#fff}
 .hero h1{font-size:52px;line-height:1.05;letter-spacing:-.02em}
 .hero h1 em{color:var(--blue);font-style:normal}
@@ -48,6 +54,7 @@ tr:last-child td{border-bottom:0}
 .contact-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;text-align:center}
 .contact-box a.big-link{font-size:22px;font-weight:800;display:block;margin:10px 0}
 .demo{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:20px}
+.alert-demo{background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:16px 20px;text-align:center;font-weight:700;color:#1e40af;margin-bottom:20px}
 .counters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
 .counter{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--bg)}
 .counter b{font-size:28px;display:block}
@@ -73,6 +80,34 @@ tr:last-child td{border-bottom:0}
 .faq summary{font-weight:700;cursor:pointer}
 footer{background:#0f172a;color:#cbd5e1;padding:32px 0;text-align:center;margin-top:20px}
 footer a{color:#fff;font-weight:700}
+/* Nuevas funciones del Nivel 2 */
+.dropzone{border:2px dashed #93c5fd;border-radius:14px;background:#eff6ff;padding:28px 20px;text-align:center;cursor:pointer}
+.dropzone.over{border-color:var(--blue);background:#dbeafe}
+.dropzone p{color:#1e40af;font-weight:700}
+.dropzone span{color:var(--muted);font-size:14px}
+.field-table input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+.status-line{font-size:14px;color:var(--muted);margin-top:10px}
+.status-line.ok{color:#166534;font-weight:700}
+.status-line.warn{color:#92400e;font-weight:700}
+.preview-box{margin-top:14px;display:none}
+.preview-box img{max-width:100%;max-height:280px;border:1px solid var(--line);border-radius:10px}
+.ticket-mock{background:#fff;border:1px dashed #94a3b8;border-radius:10px;padding:16px;max-width:320px;margin:10px auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;text-align:left;line-height:1.7}
+.mic-btn{width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:30px;cursor:pointer;display:block;margin:0 auto}
+.mic-btn.recording{background:var(--green);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}70%{box-shadow:0 0 0 16px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;resize:vertical}
+.wa-panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;max-width:560px;margin:0 auto}
+.wa-head{background:#075e54;color:#fff;padding:14px 18px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.wa-head small{font-weight:400;opacity:.85}
+.wa-body{background:#ece5dd;padding:18px;min-height:220px}
+.wa-bubble{background:#dcf8c6;border-radius:12px;padding:12px 14px;max-width:85%;margin:0 0 10px auto;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.wa-bubble.in{background:#fff;margin:0 auto 10px 0}
+.wa-bubble .wa-time{font-size:11px;color:#667781;text-align:right;margin-top:4px}
+.wa-file{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:10px;align-items:center}
+.wa-file b{font-size:14px}
+.wa-file span{font-size:12px;color:var(--muted);display:block}
+.poliza-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.poliza-item:last-child{border-bottom:0}
 @media(max-width:760px){.hero h1{font-size:38px}.grid4,.grid3,.counters{grid-template-columns:1fr}section{padding:32px 0}}
 </style>
 </head>
@@ -96,7 +131,7 @@ footer a{color:#fff;font-weight:700}
       <a class="btn" href="#demo">Ver la demo en vivo</a>
       <a class="btn btn-green" href="https://wa.me/524464044521?text=Hola%2C%20quiero%20ver%20Nexus%20Despacho%20en%2010%20minutos" target="_blank" rel="noopener">Contratar por WhatsApp</a>
     </div>
-    <p class="note">14 días de prueba gratis, sin tarjeta · 100% sin IA, sin caja negra</p>
+    <p class="note">14 días de prueba gratis, sin tarjeta · OCR, dictado por voz y WhatsApp incluidos · Los cálculos son por reglas fijas, sin caja negra</p>
   </div>
 
   <section>
@@ -107,6 +142,11 @@ footer a{color:#fff;font-weight:700}
       <div class="card"><h3>⚙️ Flujos con reglas fijas</h3><p>Si sube una factura a Gastos, se renombra, se archiva y se asigna sola. Reglas claras, sin IA adivinando.</p></div>
       <div class="card"><h3>👥 Asignación a tu equipo</h3><p>Hasta 5 usuarios. Sabes quién tiene qué, sin preguntar por chat.</p></div>
       <div class="card"><h3>📊 Balanza y Estado de Resultados</h3><p>La vista del despacho, automática, con cifras que cuadran.</p></div>
+    </div>
+    <div class="grid3" style="margin-top:16px">
+      <div class="card"><h3>🔍 OCR Inteligente <span class="badge-n2">Nivel 2</span></h3><p>Lee tickets y facturas de una foto, una captura de pantalla, PDF, Word o Excel, y arma la póliza. Tú solo revisas y confirmas.</p></div>
+      <div class="card"><h3>🎙️ Dictado por voz <span class="badge-n2">Nivel 2</span></h3><p>Dicta la póliza por micrófono: “nómina de diciembre, 51,183 pesos”. El sistema transcribe y deja el borrador listo.</p></div>
+      <div class="card"><h3>💬 Ingestor por WhatsApp <span class="badge-n2">Nivel 2</span></h3><p>El cliente manda la foto por WhatsApp y cae sola en su carpeta, ya renombrada con fecha y RFC y asignada a tu equipo.</p></div>
     </div>
   </section>
 
@@ -119,17 +159,119 @@ footer a{color:#fff;font-weight:700}
       <tr><td>Generador de pólizas con Plantilla Maestra</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       <tr><td>Semáforo fiscal con avisos</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       <tr><td>Balanza de comprobación</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-      <tr><td>Portal por cliente</td><td class="no">—</td><td class="yes">✓</td></tr>
-      <tr><td>Flujos de trabajo con reglas fijas</td><td class="no">—</td><td class="yes">✓</td></tr>
-      <tr><td>Radar de 10 a 30 clientes a la vez</td><td class="no">—</td><td class="yes">✓</td></tr>
-      <tr><td>Asignación a equipo, hasta 5 usuarios</td><td class="no">—</td><td class="yes">✓</td></tr>
-      <tr><td>Balanza y Estado de Resultados del despacho</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Portal por cliente</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>Flujos de trabajo con reglas fijas</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>Radar de 10 a 30 clientes a la vez</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>Asignación a equipo, hasta 5 usuarios</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>Balanza y Estado de Resultados del despacho</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>OCR Inteligente: foto, captura, PDF, Word y Excel</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>Dictado por voz para pólizas y notas</td><td class="no">❌</td><td class="yes">✓</td></tr>
+      <tr><td>Ingestor por WhatsApp</td><td class="no">❌</td><td class="yes">✓</td></tr>
     </table>
     <p style="text-align:center;color:var(--muted);margin-top:12px">En el Nivel 2, lo nuevo es el Estado de Resultados del despacho y la vista de todo el despacho. La Balanza ya la tenías en el Nivel 1.</p>
     <p style="text-align:center;margin-top:8px">¿Empiezas con 5 a 10 clientes? Empieza por el <a href="https://protocolo-cierre-cero-bp29.vercel.app/" target="_blank" rel="noopener">Nivel 1 · Protocolo Cierre Cero, $299/mes →</a></p>
   </section>
 
+  <!-- OCR Inteligente -->
+  <section id="ocr">
+    <h2>🔍 OCR Inteligente <span class="badge-n2">Nivel 2</span></h2>
+    <p class="sub">Sube una foto del ticket, pega una captura de pantalla o sube un PDF, un Word o un Excel. El sistema lee RFC, fecha, total, IVA y concepto, y te deja la póliza casi hecha.</p>
+    <div class="demo">
+      <div class="dropzone" id="dropzone" tabindex="0">
+        <p>📎 Arrastra tu archivo aquí o haz clic para elegirlo</p>
+        <span>Foto (JPG, PNG) · Captura de pantalla (pega con Ctrl+V) · PDF · Word (.doc, .docx) · Excel (.xls, .xlsx)</span>
+        <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" style="display:none">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:center">
+        <button class="btn" id="btnFoto" type="button">📷 Tomar foto</button>
+        <button class="btn btn-ghost" id="btnEjemplo" type="button">🧾 Probar con ticket de ejemplo</button>
+      </div>
+      <p class="status-line" id="ocrStatus">Pega una captura con Ctrl+V en esta página y también se lee. Sin subir nada, nada sale de tu navegador en esta demo.</p>
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="Vista previa del archivo subido">
+        <p class="status-line" id="previewName"></p>
+      </div>
+      <div id="ocrFields" style="display:none;margin-top:18px">
+        <h3 style="margin-bottom:10px">Datos extraídos — revisa y corrige antes de crear la póliza</h3>
+        <table class="field-table">
+          <tr><th style="width:35%">Campo</th><th>Valor leído</th></tr>
+          <tr><td>RFC</td><td><input id="fRfc" type="text"></td></tr>
+          <tr><td>Fecha</td><td><input id="fFecha" type="text"></td></tr>
+          <tr><td>Total</td><td><input id="fTotal" type="text"></td></tr>
+          <tr><td>IVA</td><td><input id="fIva" type="text"></td></tr>
+          <tr><td>Concepto</td><td><input id="fConcepto" type="text"></td></tr>
+        </table>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn btn-green" id="btnCrearPoliza" type="button">✓ Crear póliza con estos datos</button>
+          <button class="btn btn-ghost" id="btnLimpiarOcr" type="button">Limpiar</button>
+        </div>
+        <p class="status-line" id="ocrDone"></p>
+      </div>
+      <div class="ticket-mock" id="ticketMock" style="display:none">
+        <strong>FERRETERÍA EL TORNILLO</strong><br>
+        RFC: DEMO010101AAA<br>
+        Fecha: 27/11/2026<br>
+        Material de ferretería<br>
+        Subtotal: $1,000.00<br>
+        IVA (16%): $160.00<br>
+        <strong>Total: $1,160.00</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dictado por voz -->
+  <section id="dictado">
+    <h2>🎙️ Dictado por voz <span class="badge-n2">Nivel 2</span></h2>
+    <p class="sub">Dicta la póliza o la nota por micrófono. El sistema transcribe en vivo y detecta las cantidades y el concepto: nómina, renta, IVA, honorarios.</p>
+    <div class="demo" style="text-align:center">
+      <button class="mic-btn" id="btnMic" type="button" title="Dictar por micrófono">🎙️</button>
+      <p style="margin-top:10px;font-weight:700" id="micStatus">Pulsa el micrófono y dicta, por ejemplo: “Póliza de nómina de diciembre, 51,183 pesos”</p>
+      <textarea id="dictadoTexto" placeholder="Aquí aparece lo que dictes…"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:center">
+        <button class="btn" id="btnBorrador" type="button">📝 Crear borrador de póliza</button>
+        <button class="btn btn-ghost" id="btnDictarEjemplo" type="button">Dictar ejemplo</button>
+      </div>
+      <div id="borradorBox" style="display:none;text-align:left;margin-top:18px">
+        <h3 style="margin-bottom:10px">Borrador de póliza — revísalo antes de guardarlo</h3>
+        <table class="field-table">
+          <tr><th style="width:35%">Campo</th><th>Valor detectado</th></tr>
+          <tr><td>Concepto</td><td><input id="dConcepto" type="text"></td></tr>
+          <tr><td>Cantidad</td><td><input id="dCantidad" type="text"></td></tr>
+          <tr><td>IVA detectado</td><td><input id="dIva" type="text"></td></tr>
+        </table>
+        <div style="margin-top:14px">
+          <button class="btn btn-green" id="btnGuardarBorrador" type="button">✓ Guardar borrador como póliza</button>
+        </div>
+        <p class="status-line" id="borradorDone"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ingestor por WhatsApp -->
+  <section id="whatsapp">
+    <h2>💬 Ingestor por WhatsApp <span class="badge-n2">Nivel 2</span></h2>
+    <p class="sub">El cliente manda la foto del ticket por WhatsApp y el sistema la recibe, la renombra con fecha y RFC, la archiva y la asigna a tu equipo. Sin perseguir fotos por chat.</p>
+    <div class="wa-panel">
+      <div class="wa-head"><span>💬 Panadería La Espiga</span><small>en línea</small></div>
+      <div class="wa-body" id="waBody">
+        <div class="wa-bubble in">Hola, te mando el ticket de la compra de hoy 📎<div class="wa-time">14:02</div></div>
+        <div class="wa-bubble in" id="waTicket" style="display:none">
+          <div class="wa-file"><span style="font-size:26px">🧾</span><div><b>ticket_ferreteria.jpg</b><span>Foto · 1.2 MB</span></div></div>
+          <div class="wa-time">14:03</div>
+        </div>
+        <div class="wa-bubble" id="waRecibido" style="display:none">Recibido ✅ Lo renombré como <b>2026-11-27_RFC_Gastos.pdf</b> y lo archivé en 2026 / Noviembre / Gastos.<div class="wa-time">14:03</div></div>
+        <div class="wa-bubble" id="waAsignado" style="display:none">Asignado a <b>Ana</b> · Estatus: <b>En proceso</b><div class="wa-time">14:03</div></div>
+      </div>
+      <div style="padding:14px;border-top:1px solid var(--line);text-align:center">
+        <button class="btn btn-green" id="btnWa" type="button">📥 Recibir por WhatsApp</button>
+        <p class="status-line" id="waStatus">Simulación: en el producto real, el número conectado es el del despacho y el archivo llega solo, sin pulsar nada.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="demo">
+    <div class="alert-demo">⚠️ Demo completa del Nivel 2: el OCR, el dictado y WhatsApp son funciones del Nivel 2. El Nivel 1 no los incluye — lo ves marcado con ❌ en la tabla de arriba.</div>
     <h2>Demo en vivo: 12 clientes, un tablero</h2>
     <p class="sub">Noviembre 2026 · 5 usuarios en el equipo · Haz clic en “Simular entrega” y mira el flujo completo.</p>
 
@@ -165,13 +307,16 @@ footer a{color:#fff;font-weight:700}
         <div class="card"><h3>Estado de Resultados — Nov 2026</h3><p>Ingresos: $98,600.00<br>Egresos: $66,031.00<br><strong>Utilidad: $32,569.00</strong><br><span style="font-size:13px">98,600 − 66,031 = 32,569. Cifras que cuadran.</span></p></div>
         <div class="card"><h3>Balanza de comprobación</h3><p><strong>Cuadrada · Diferencia $0.00</strong><br>Sin pendientes olvidados.<br>Sin caja negra, 100% con reglas fijas.</p></div>
       </div>
+
+      <h3 style="margin:22px 0 8px">Pólizas creadas desde esta demo</h3>
+      <div id="polizaList"><p style="color:var(--muted)">Aún no hay pólizas. Usa el OCR o el dictado de arriba y se agregan aquí.</p></div>
     </div>
   </section>
 
   <section>
     <div class="price-box">
       <span class="badge">Nivel 2 · Plan Fundador</span>
-      <p style="margin-top:16px">Todo lo del Nivel 1 incluido</p>
+      <p style="margin-top:16px">Todo lo del Nivel 1 incluido, más OCR, dictado por voz y WhatsApp</p>
       <div class="big">$899 MXN/mes</div>
       <p>IVA incluido · $8,990 al año (ahorra 2 meses)<br>14 días de prueba gratis, sin tarjeta · Hasta 5 usuarios</p>
       <a class="btn btn-green" href="https://wa.me/524464044521?text=Hola%2C%20quiero%20contratar%20Nexus%20Despacho%20%24899%20al%20mes" target="_blank" rel="noopener">Contratar por WhatsApp</a>
@@ -182,7 +327,8 @@ footer a{color:#fff;font-weight:700}
   <section class="faq">
     <h2>Preguntas frecuentes</h2>
     <p class="sub">Sin letra chica.</p>
-    <details><summary>¿Es con inteligencia artificial?</summary><p>No. El Nivel 2 es 100% sin IA, con reglas fijas. Si algo se asigna o se archiva, es porque la regla lo dijo, no porque una IA lo adivinó.</p></details>
+    <details><summary>¿Es con inteligencia artificial?</summary><p>La IA solo lee y transcribe: el OCR lee el ticket y el dictado transcribe tu voz. Los cálculos, las pólizas, la balanza y el Estado de Resultados son 100% por reglas fijas: si algo se asigna o se archiva, es porque la regla lo dijo, no porque una IA lo adivinó. Y tú siempre revisas los datos antes de crear la póliza.</p></details>
+    <details><summary>¿El OCR lee fotos de verdad o es un ejemplo?</summary><p>Lee de verdad: usa Tesseract.js para imágenes, pdf.js para PDF, SheetJS para Excel y mammoth.js para Word, todo en tu navegador. Si algún servicio no carga, la demo te avisa y usa datos de ejemplo marcados como demo, nunca inventa cifras sin decirlo.</p></details>
     <details><summary>¿Tengo que cambiar mi forma de trabajar?</summary><p>No. Seguimos tu proceso actual y lo ponemos en el tablero. Tú nos dices cómo trabajas y lo ajustamos a tu despacho, es traje a la medida.</p></details>
     <details><summary>¿Qué pasa si tengo más de 30 clientes?</summary><p>Escríbenos por WhatsApp al 446 404 45 21 y lo vemos como Nivel 3, para despachos grandes.</p></details>
   </section>
@@ -192,6 +338,7 @@ footer a{color:#fff;font-weight:700}
       <h2 style="margin-bottom:6px">¿Lo quieres ver en 10 minutos?</h2>
       <p class="sub" style="margin-bottom:8px">Sin formulario. Directo conmigo, Juan Carlos, de MetaStack Labs.</p>
       <a class="big-link" href="https://wa.me/524464044521" target="_blank" rel="noopener">💬 WhatsApp: 446 404 45 21</a>
+      <a class="big-link" href="mailto:metastacklabs@gmail.com">📧 metastacklabs@gmail.com</a>
       <a class="big-link" href="mailto:celides10@gmail.com">📧 celides10@gmail.com</a>
       <p style="color:var(--muted)">Querétaro, México · MetaStack Labs</p>
     </div>
@@ -200,7 +347,7 @@ footer a{color:#fff;font-weight:700}
 
 <footer>
   <p><strong>Nexus Despacho</strong> es un producto de MetaStack Labs. © 2026 MetaStack Labs.<br>
-  WhatsApp <a href="https://wa.me/524464044521">446 404 45 21</a> · <a href="mailto:celides10@gmail.com">celides10@gmail.com</a></p>
+  WhatsApp <a href="https://wa.me/524464044521">446 404 45 21</a> · <a href="mailto:metastacklabs@gmail.com">metastacklabs@gmail.com</a> · <a href="mailto:celides10@gmail.com">celides10@gmail.com</a></p>
 </footer>
 
 <div class="toast" id="toast"></div>
@@ -224,6 +371,7 @@ var INITIAL = [
 ];
 var clients = JSON.parse(JSON.stringify(INITIAL));
 var toastTimer = null;
+var polizas = [];
 
 function statusLabel(s){
   if(s==="pendiente") return "PENDIENTE";
@@ -290,13 +438,29 @@ function approveClient(id){
 function resetClient(id){
   var c = clients.find(function(x){ return x.id===id; });
   if(!c) return;
-  // Corrección del bug "undefinedd": se restauran los días originales
-  // guardados en origDays, nunca se usa un campo vacío.
   c.status = "pendiente";
   c.days = c.origDays;
   c.assignee = "";
   render();
   showToast(c.name + ": volvió a Pendiente");
+}
+function renderPolizas(){
+  var list = document.getElementById("polizaList");
+  if(!polizas.length){
+    list.innerHTML = '<p style="color:var(--muted)">Aún no hay pólizas. Usa el OCR o el dictado de arriba y se agregan aquí.</p>';
+    return;
+  }
+  list.innerHTML = "";
+  polizas.forEach(function(p){
+    var div = document.createElement("div");
+    div.className = "poliza-item";
+    div.innerHTML = '<div><strong></strong><br><span style="color:var(--muted);font-size:13px"></span></div><div style="text-align:right"><strong></strong><br><span class="badge-n2"></span></div>';
+    div.querySelectorAll("strong")[0].textContent = p.concepto;
+    div.querySelectorAll("span")[0].textContent = "RFC " + p.rfc + " · " + p.fecha + " · " + p.origen;
+    div.querySelectorAll("strong")[1].textContent = p.total;
+    div.querySelectorAll("span")[1].textContent = "Póliza creada";
+    list.appendChild(div);
+  });
 }
 document.getElementById("btnReset").addEventListener("click", function(){
   clients = JSON.parse(JSON.stringify(INITIAL));
@@ -334,6 +498,345 @@ document.getElementById("btnSimular").addEventListener("click", function(){
   });
 });
 render();
+renderPolizas();
+
+/* ============ OCR Inteligente (Nivel 2) ============ */
+var ocrStatus = document.getElementById("ocrStatus");
+function setOcrStatus(msg, kind){
+  ocrStatus.textContent = msg;
+  ocrStatus.className = "status-line" + (kind ? " " + kind : "");
+}
+function money(n){
+  return "$" + Number(n).toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function parseMoney(str){
+  if(!str) return null;
+  var m = String(str).replace(/[$,\s]/g, "").match(/(\d+(?:\.\d{1,2})?)/);
+  return m ? parseFloat(m[1]) : null;
+}
+function parseTextToFields(text){
+  var f = {rfc:"", fecha:"", total:"", iva:"", concepto:""};
+  var rfc = text.match(/[A-ZÑ&]{3,4}\s?\d{6}\s?[A-Z0-9]{3}/i);
+  if(rfc) f.rfc = rfc[0].replace(/\s/g, "").toUpperCase();
+  var fecha = text.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})|(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/);
+  if(fecha) f.fecha = fecha[0];
+  var ivaM = text.match(/IVA[^0-9]{0,12}([\d,]+\.\d{2})/i);
+  var amounts = [];
+  var re = /[\$]?\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\d+\.\d{2})/g, m;
+  while((m = re.exec(text)) !== null){ amounts.push(parseFloat(m[1].replace(/,/g, ""))); }
+  var total = null;
+  var totalM = text.match(/TOTAL[^0-9]{0,12}([\d,]+\.\d{2})/i);
+  if(totalM) total = parseFloat(totalM[1].replace(/,/g, ""));
+  else if(amounts.length) total = Math.max.apply(null, amounts);
+  if(total !== null){
+    f.total = money(total);
+    if(ivaM) f.iva = money(parseFloat(ivaM[1].replace(/,/g, "")));
+    else f.iva = money(total - total / 1.16);
+  }
+  var lines = text.split(/\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 3; });
+  var concepto = "";
+  for(var i=0;i<lines.length;i++){
+    if(!/rfc|fecha|total|iva|subtotal|folio/i.test(lines[i])){ concepto = lines[i]; break; }
+  }
+  f.concepto = concepto || "Gasto general";
+  return f;
+}
+function fillOcrFields(f){
+  document.getElementById("fRfc").value = f.rfc || "";
+  document.getElementById("fFecha").value = f.fecha || "";
+  document.getElementById("fTotal").value = f.total || "";
+  document.getElementById("fIva").value = f.iva || "";
+  document.getElementById("fConcepto").value = f.concepto || "";
+  document.getElementById("ocrFields").style.display = "block";
+}
+function simulateExtraction(origen){
+  var f = {rfc:"DEMO010101AAA", fecha:"27/11/2026", total:"$1,160.00", iva:"$160.00", concepto:"Material de ferretería"};
+  fillOcrFields(f);
+  document.getElementById("ocrDone").textContent = "";
+  setOcrStatus("Modo demo: el lector no pudo cargar en este navegador (" + origen + "). Se muestran datos de ejemplo claros para que veas el flujo completo.", "warn");
+}
+function showPreview(file){
+  var box = document.getElementById("previewBox");
+  document.getElementById("previewName").textContent = file.name + " · " + (file.size/1024).toFixed(0) + " KB";
+  if(file.type.indexOf("image/") === 0){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      document.getElementById("previewImg").src = e.target.result;
+      box.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  } else {
+    box.style.display = "none";
+  }
+}
+function handleFile(file){
+  if(!file) return;
+  showPreview(file);
+  document.getElementById("ticketMock").style.display = "none";
+  document.getElementById("ocrFields").style.display = "none";
+  var name = file.name.toLowerCase();
+  setOcrStatus("Leyendo " + file.name + "…", "");
+  if(file.type.indexOf("image/") === 0){
+    if(typeof Tesseract !== "undefined" && Tesseract.recognize){
+      Tesseract.recognize(file, "spa", {logger:function(){}}).then(function(res){
+        var f = parseTextToFields(res.data.text || "");
+        if(!f.rfc && !f.total){ simulateExtraction("la imagen no tenía texto legible"); return; }
+        fillOcrFields(f);
+        setOcrStatus("Lectura completada. Revisa los datos y corrige lo que haga falta.", "ok");
+      }).catch(function(){ simulateExtraction("Tesseract no pudo leer la imagen"); });
+    } else {
+      simulateExtraction("Tesseract.js no cargó (sin conexión al CDN)");
+    }
+    return;
+  }
+  if(name.indexOf(".pdf") !== -1){
+    if(typeof pdfjsLib !== "undefined"){
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var fr = new FileReader();
+      fr.onload = function(){
+        var typed = new Uint8Array(fr.result);
+        pdfjsLib.getDocument({data: typed}).promise.then(function(pdf){
+          var jobs = [];
+          for(var i=1;i<=pdf.numPages;i++){
+            jobs.push(pdf.getPage(i).then(function(page){
+              return page.getTextContent().then(function(tc){
+                return tc.items.map(function(it){ return it.str; }).join(" ");
+              });
+            }));
+          }
+          return Promise.all(jobs);
+        }).then(function(pages){
+          var f = parseTextToFields(pages.join("\n"));
+          if(!f.rfc && !f.total){ simulateExtraction("el PDF no tenía texto legible"); return; }
+          fillOcrFields(f);
+          setOcrStatus("Lectura completada. Revisa los datos y corrige lo que haga falta.", "ok");
+        }).catch(function(){ simulateExtraction("pdf.js no pudo leer el PDF"); });
+      };
+      fr.readAsArrayBuffer(file);
+    } else {
+      simulateExtraction("pdf.js no cargó (sin conexión al CDN)");
+    }
+    return;
+  }
+  if(name.indexOf(".xls") !== -1){
+    if(typeof XLSX !== "undefined"){
+      var frx = new FileReader();
+      frx.onload = function(e){
+        try{
+          var wb = XLSX.read(e.target.result, {type:"array"});
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var text = XLSX.utils.sheet_to_csv(ws);
+          var f = parseTextToFields(text.replace(/,/g, " "));
+          if(!f.rfc && !f.total){ simulateExtraction("el Excel no tenía datos legibles"); return; }
+          fillOcrFields(f);
+          setOcrStatus("Lectura completada. Revisa los datos y corrige lo que haga falta.", "ok");
+        }catch(err){ simulateExtraction("SheetJS no pudo leer el Excel"); }
+      };
+      frx.readAsArrayBuffer(file);
+    } else {
+      simulateExtraction("SheetJS no cargó (sin conexión al CDN)");
+    }
+    return;
+  }
+  if(name.indexOf(".doc") !== -1){
+    if(typeof mammoth !== "undefined"){
+      var frm = new FileReader();
+      frm.onload = function(e){
+        mammoth.extractRawText({arrayBuffer: e.target.result}).then(function(res){
+          var f = parseTextToFields(res.value || "");
+          if(!f.rfc && !f.total){ simulateExtraction("el Word no tenía texto legible"); return; }
+          fillOcrFields(f);
+          setOcrStatus("Lectura completada. Revisa los datos y corrige lo que haga falta.", "ok");
+        }).catch(function(){ simulateExtraction("mammoth.js no pudo leer el Word"); });
+      };
+      frm.readAsArrayBuffer(file);
+    } else {
+      simulateExtraction("mammoth.js no cargó (sin conexión al CDN)");
+    }
+    return;
+  }
+  simulateExtraction("formato no reconocido");
+}
+var dropzone = document.getElementById("dropzone");
+var fileInput = document.getElementById("fileInput");
+dropzone.addEventListener("click", function(){ fileInput.click(); });
+dropzone.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ fileInput.click(); } });
+fileInput.addEventListener("change", function(){ handleFile(fileInput.files[0]); fileInput.value = ""; });
+document.getElementById("cameraInput").addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value = ""; });
+document.getElementById("btnFoto").addEventListener("click", function(){ document.getElementById("cameraInput").click(); });
+["dragover","dragenter"].forEach(function(ev){
+  dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("over"); });
+});
+dropzone.addEventListener("drop", function(e){
+  if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+document.addEventListener("paste", function(e){
+  var items = (e.clipboardData || window.clipboardData).items;
+  for(var i=0;i<items.length;i++){
+    if(items[i].type.indexOf("image/") === 0){
+      var file = items[i].getAsFile();
+      if(file){
+        setOcrStatus("Captura pegada. Leyendo…", "");
+        handleFile(file);
+      }
+      return;
+    }
+  }
+});
+document.getElementById("btnEjemplo").addEventListener("click", function(){
+  document.getElementById("ticketMock").style.display = "block";
+  document.getElementById("previewBox").style.display = "none";
+  var f = {rfc:"DEMO010101AAA", fecha:"27/11/2026", total:"$1,160.00", iva:"$160.00", concepto:"Material de ferretería"};
+  fillOcrFields(f);
+  setOcrStatus("Ticket de ejemplo (demo): RFC, fecha, total e IVA ya están leídos. Corrige lo que quieras y crea la póliza.", "ok");
+});
+document.getElementById("btnLimpiarOcr").addEventListener("click", function(){
+  document.getElementById("ocrFields").style.display = "none";
+  document.getElementById("previewBox").style.display = "none";
+  document.getElementById("ticketMock").style.display = "none";
+  document.getElementById("ocrDone").textContent = "";
+  setOcrStatus("Pega una captura con Ctrl+V en esta página y también se lee. Sin subir nada, nada sale de tu navegador en esta demo.", "");
+});
+document.getElementById("btnCrearPoliza").addEventListener("click", function(){
+  var total = document.getElementById("fTotal").value || "$0.00";
+  polizas.push({
+    concepto: document.getElementById("fConcepto").value || "Gasto general",
+    rfc: document.getElementById("fRfc").value || "Sin RFC",
+    fecha: document.getElementById("fFecha").value || "Sin fecha",
+    total: total,
+    origen: "OCR"
+  });
+  renderPolizas();
+  document.getElementById("ocrDone").textContent = "✓ Póliza creada por " + total + " y agregada a la lista de abajo (demo).";
+  showToast("Póliza creada desde el OCR: " + total);
+});
+
+/* ============ Dictado por voz (Nivel 2) ============ */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var recognition = null;
+var recording = false;
+var micStatus = document.getElementById("micStatus");
+var dictadoTexto = document.getElementById("dictadoTexto");
+function dictadoNoSoportado(){
+  micStatus.textContent = "Tu navegador no soporta reconocimiento de voz. Puedes escribir el texto o pulsar “Dictar ejemplo”.";
+}
+if(!SR){
+  dictadoNoSoportado();
+}
+document.getElementById("btnMic").addEventListener("click", function(){
+  if(!SR){ dictadoNoSoportado(); return; }
+  if(recording){
+    recognition.stop();
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "es-MX";
+  recognition.interimResults = true;
+  recognition.continuous = true;
+  recognition.onresult = function(e){
+    var txt = "";
+    for(var i=0;i<e.results.length;i++){ txt += e.results[i][0].transcript; }
+    dictadoTexto.value = txt;
+  };
+  recognition.onend = function(){
+    recording = false;
+    document.getElementById("btnMic").classList.remove("recording");
+    micStatus.textContent = "Dictado detenido. Revisa el texto y crea el borrador.";
+  };
+  recognition.onerror = function(){
+    recording = false;
+    document.getElementById("btnMic").classList.remove("recording");
+    micStatus.textContent = "No se pudo usar el micrófono (revisa el permiso). Puedes escribir el texto o pulsar “Dictar ejemplo”.";
+  };
+  try{
+    recognition.start();
+    recording = true;
+    document.getElementById("btnMic").classList.add("recording");
+    micStatus.textContent = "🎙️ Escuchando… dicta la póliza. Pulsa de nuevo el micrófono para detener.";
+  }catch(err){
+    dictadoNoSoportado();
+  }
+});
+document.getElementById("btnDictarEjemplo").addEventListener("click", function(){
+  dictadoTexto.value = "Póliza de nómina de diciembre, cincuenta y un mil ciento ochenta y tres pesos, con IVA.";
+  micStatus.textContent = "Ejemplo dictado. Ahora crea el borrador.";
+  document.getElementById("borradorBox").style.display = "block";
+  armarBorrador();
+});
+function numeroEnPalabras(txt){
+  var t = txt.toLowerCase();
+  var mapa = [["cincuenta y un mil ciento ochenta y tres", 51183],["cincuenta y un mil", 51000],["trece mil", 13000],["dieciocho mil seiscientos cuarenta y siete", 18647],["sesenta y dos mil cuatrocientos", 62400]];
+  for(var i=0;i<mapa.length;i++){
+    if(t.indexOf(mapa[i][0]) !== -1) return mapa[i][1];
+  }
+  return null;
+}
+function armarBorrador(){
+  var txt = dictadoTexto.value || "";
+  var cantidad = null;
+  var m = txt.match(/[\$]?\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\d+(?:\.\d{2})?)/);
+  if(m) cantidad = parseFloat(m[1].replace(/,/g, ""));
+  if(cantidad === null) cantidad = numeroEnPalabras(txt);
+  var concepto = "Gasto general";
+  var claves = ["nómina","renta","honorarios","servicios","material","compra","viáticos","papelería"];
+  for(var i=0;i<claves.length;i++){
+    if(txt.toLowerCase().indexOf(claves[i]) !== -1){ concepto = claves[i].charAt(0).toUpperCase() + claves[i].slice(1); break; }
+  }
+  if(/diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre/i.test(txt)){
+    var mes = txt.match(/diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre/i);
+    concepto = concepto + " de " + mes[0];
+  }
+  document.getElementById("dConcepto").value = concepto;
+  document.getElementById("dCantidad").value = cantidad !== null ? money(cantidad) : "";
+  document.getElementById("dIva").value = /iva/i.test(txt) ? "Sí, mencionado en el dictado" : "No mencionado";
+  document.getElementById("borradorBox").style.display = "block";
+  if(cantidad === null){
+    document.getElementById("borradorDone").textContent = "No detecté una cantidad en el texto. Escríbela en el campo Cantidad y guarda el borrador.";
+  } else {
+    document.getElementById("borradorDone").textContent = "";
+  }
+}
+document.getElementById("btnBorrador").addEventListener("click", armarBorrador);
+document.getElementById("btnGuardarBorrador").addEventListener("click", function(){
+  var total = document.getElementById("dCantidad").value || "$0.00";
+  polizas.push({
+    concepto: document.getElementById("dConcepto").value || "Gasto general",
+    rfc: "Dictado por voz",
+    fecha: "02/12/2026",
+    total: total,
+    origen: "Dictado"
+  });
+  renderPolizas();
+  document.getElementById("borradorDone").textContent = "✓ Borrador guardado como póliza por " + total + " y agregado a la lista de abajo (demo).";
+  showToast("Borrador guardado como póliza: " + total);
+});
+
+/* ============ Ingestor por WhatsApp (Nivel 2, simulado) ============ */
+document.getElementById("btnWa").addEventListener("click", function(){
+  var btn = document.getElementById("btnWa");
+  btn.disabled = true;
+  btn.textContent = "Recibiendo…";
+  document.getElementById("waTicket").style.display = "block";
+  setTimeout(function(){
+    document.getElementById("waRecibido").style.display = "block";
+  }, 800);
+  setTimeout(function(){
+    document.getElementById("waAsignado").style.display = "block";
+    var c = clients.find(function(x){ return x.id === 1; });
+    if(c && c.status === "pendiente"){
+      c.status = "proceso";
+      c.assignee = "Ana";
+      render();
+    }
+    document.getElementById("waStatus").textContent = "✓ El ticket de Panadería La Espiga quedó archivado como 2026-11-27_RFC_Gastos.pdf, asignado a Ana y en proceso.";
+    showToast("Ana tiene una nueva tarea asignada");
+    btn.disabled = false;
+    btn.textContent = "📥 Recibir por WhatsApp";
+  }, 1600);
+});
 </script>
 </body>
 </html>
